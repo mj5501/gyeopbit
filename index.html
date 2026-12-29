@@ -139,7 +139,7 @@ aside #toneOpen,aside #cancelPick{margin-bottom:6px!important;padding:5px}
 #recommend #recNote,#brush #help{display:none}
 #colorTools button{font-size:11px;padding:6px 2px}
 #bucketBox{padding:4px;font-size:12px}
-#inkTools button{font-size:12px;padding:5px 2px}
+#inkTools{flex-wrap:wrap}#inkTools button{font-size:12px;padding:5px 2px}
 #inkOptions{margin-bottom:6px}#brush #inkColor{width:55px;height:24px;vertical-align:middle;padding:0;border:0}
 </style>
 <header><strong><i>◒</i> 겹빛</strong><small style="margin-right:auto">캐릭터 보정실　 /　오프라인</small><label>기준 열기<input type=file id=loadRef hidden accept=".json"></label><button id=saveRef disabled>기준만 저장</button><button onclick="location.reload()">초기화</button><label>＋ 이미지 추가<input id=files multiple type=file accept="image/png,image/jpeg,image/webp" hidden></label><div class=row><button id=batchOpen style="background:#a5e8dc;color:#123832;font-weight:bold">일괄 색감 보정</button><button id=openProject style="color:#a5e8dc;border-color:#549c90">세트 열기</button><input id=projectFile type=file hidden accept=".json,application/json"><button id=projectSave disabled>기준 + 레이어 세트 저장</button></div><label title="저장할 때마다 폴더와 파일명을 선택합니다"><input id=askPath type=checkbox autocomplete=off> 저장 위치 묻기</label><label><input id=renamePng type=checkbox autocomplete=off> 이름 변경</label><button class=hot id=save disabled>보정 PNG 저장</button></header><div class=topInfo><small id=projectStatus role=status style="color:#a5e8dc"></small>
@@ -160,7 +160,7 @@ aside #toneOpen,aside #cancelPick{margin-bottom:6px!important;padding:5px}
 <aside><div class="choice major"><button id=pointMode class=selected>기준점</button><button id=shapeTab disabled>형태 수정</button><button id=areaTab disabled>선택</button><button id=colorTab disabled>색상 보정</button></div>
 <button id=toneOpen disabled style="width:100%;margin:0 0 10px;border-color:#64998f;color:#a5e8dc">슬라이더 색상 조절 · D</button><div class=choice id=shapeTools hidden><button id=push>밀기</button><button id=grow>확대</button><button id=shrink>축소</button></div><div id=shapeGuide hidden style="margin:8px 0 14px"><label style="display:block"><input type=checkbox id=shapeDots checked> 기준점 보이기 · G</label><small id=dotNote></small></div>
 <div class=choice id=colorTools hidden><button id=match>두 색 맞추기</button><button id=local>수동 색상</button><button id=bucketTool title="페인트통 · 인접한 비슷한 색에 보정 붓기 (P)">붓기 · P</button><button id=blurTool title="현재 레이어 블러 · J">블러 · J</button><button id=erase>지우개 · E</button></div>
-<div id=inkTools class=choice hidden><button id=inkPen>일반 붓 · N</button><button id=inkRub>그림 지우개</button><button id=inkAdd>＋ 그림 레이어</button></div>
+<div id=inkTools class=choice hidden><button id=inkPen>일반 붓 · N</button><button id=inkRub>그림 지우개</button><button id=inkAdd>＋ 그림</button><button id=cutBase title="그림 레이어를 남기고 원본을 투명하게 지우기">원본 지우개</button></div>
 <div id=pairButtons><div class=row><button id=headFit disabled>머리 크기</button><button id=neckFit disabled>목 길이</button><button id=waistFit disabled>허리너비</button><button id=shoulderFit disabled>어깨너비 맞추기</button><button id=eyeFit disabled>눈 간격 맞추기</button></div><small>눈은 4번, 머리·목·어깨는 6번까지 필요해요. 허리너비는 9번과 10번에 화면 왼쪽과 오른쪽 허리띠 끝을 찍으세요.</small></div><div id=shoulderBox style="padding:10px;background:#17191e;border-radius:10px;margin:10px 0"><b>어깨 중앙</b><p>6번까지 찍은 뒤 목 아래 중심점으로 드래그하세요. 양쪽 그림을 따로 조정할 수 있어요.</p><div class=row><button id=autoA>기준 · 자동</button><button id=autoB>비교 · 자동</button></div><small>자동 복원 후 같은 버튼을 다시 누르면 직접 찍은 어깨 중앙으로 돌아가요.</small></div><p id=torsoInfo style="color:#ffcf91">8번은 허리띠 중앙이에요.</p><button id=torsoGo class=hot disabled>상체 길이 맞추기</button><p id=pointHint>눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.</p>
 <select hidden id=tool><option>비교 · 기준점 / 색 찍기</option><option>밀기 · 윤곽 이동</option><option>확대 · 볼륨 키우기</option><option>축소 · 볼륨 줄이기</option><option>부분 색상 · 칠하기</option><option>지우개 · 부분 색상만</option><option>두 색 맞추기 · 조절값 추천</option><option>선택</option><option>레이어 블러</option><option>그림 붓</option><option>그림 지우개</option></select>
 <button id=cancelPick hidden style="width:100%;margin:0 0 10px;color:#ffbfaa;border-color:#d79f8e">↶ 색 다시 찍기 취소 · Esc</button>
@@ -329,7 +329,7 @@ let a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=str.charCodeAt(i);return a}
 function projectSide(b){
 ensureLayers(b)
 let png=c=>c?c.toDataURL('image/png'):null
-return {protectUpper:b.protectUpper!==false,name:b.name,points:b.p,shoulder:b.p.shoulder,sel:b.sel,base:png(b.bottom),original:png(b.original||b.c),layers:b.layers.map(l=>({ink:!!l.ink,slider:!!l.slider,name:l.name,alpha:l.alpha,visible:l.visible,pic:png(l.pic),coverage:bytes64(l.coverage),coat:l.coat?{source:png(l.coat.source),key:l.coat.key,mask:bytes64(l.coat.mask)}:null}))}}
+return {protectUpper:b.protectUpper!==false,name:b.name,points:b.p,shoulder:b.p.shoulder,sel:b.sel,base:png(b.bottom),original:png(b.original||b.c),layers:b.layers.map(l=>({cut:!!l.cut,ink:!!l.ink,slider:!!l.slider,name:l.name,alpha:l.alpha,visible:l.visible,pic:png(l.pic),coverage:bytes64(l.coverage),coat:l.coat?{source:png(l.coat.source),key:l.coat.key,mask:bytes64(l.coat.mask)}:null}))}}
 function projectText(a,b){
 let data={format:'gyeopbit-layers-1',ref:JSON.parse(pack(a)),...projectSide(b)}
 if(a.layers?.length||a.original)data.refEdit=projectSide(a)
@@ -353,7 +353,7 @@ for(let l of j.layers){
 if(typeof l.name!=='string'||!Number.isFinite(l.alpha)||l.alpha<0||l.alpha>100||typeof l.visible!=='boolean')throw Error()
 let coat=l.coat?{key:l.coat.key,source:await decode(l.coat.source,bottom),mask:from64(l.coat.mask,n)}:null
 if(coat&&!coat.mask)throw Error()
-b.layers.push({ink:l.ink===true,slider:l.slider===true||(l.slider==null&&l.name==='슬라이더 색상 조절'),name:l.name,alpha:l.alpha,visible:l.visible,coverage:from64(l.coverage,n),pic:l.pic?await decode(l.pic,bottom):null,coat})}
+b.layers.push({cut:l.cut===true,ink:l.ink===true,slider:l.slider===true||(l.slider==null&&l.name==='슬라이더 색상 조절'),name:l.name,alpha:l.alpha,visible:l.visible,coverage:from64(l.coverage,n),pic:l.pic?await decode(l.pic,bottom):null,coat})}
 selectData(b);composite(b,b.c);b.s=stats(b.c)
 return b}
 let a
@@ -616,14 +616,23 @@ onpointerup=onpointercancel=()=>{mouseHeld=false;syncPreview()}
 onblur=()=>{mouseHeld=false;spaceHeld=false;syncPreview()}
 window.addEventListener('keyup',e=>{if(e.code==='Space'||e.key===' '){spaceHeld=false;syncPreview()}})
 function canPaintLayer(l,n){
+if(l.cut)return n===10
 if(!!l.ink===(n>=9))return true
 $('projectStatus').textContent=$('layerInfo').textContent=l.ink?'보정 도구는 색상 레이어를 선택한 뒤 사용하세요.':'✎ 그림 레이어를 선택하거나 ＋ 그림 레이어를 눌러 주세요.'
 return false}
 function useInk(n,create=false){
 if(!B()||drag||raw)return
 let l=ensureLayers(B())
-if(create||(!l.ink&&n===9))layerAction('ink')
+if((l.cut||!l.ink)&&n===10){let i=B().layers.findLastIndex(row=>row.ink&&!row.cut);if(i<0){$('projectStatus').textContent='그림 레이어가 없어요. 일반 붓 N으로 먼저 그려 주세요.';return};layerAction('select',i)}
+if(create||((!l.ink||l.cut)&&n===9))layerAction('ink')
 let z=idx('zoom');chooseTool(n);$('zoom').selectedIndex=z;draw()}
+$('cutBase').onclick=()=>{
+let b=B();if(!b||drag||raw)return
+ensureLayers(b)
+let i=b.layers.findIndex(l=>l.cut)
+if(i<0)layerAction('cut')
+else layerAction('select',i)
+let z=idx('zoom');chooseTool(10);$('zoom').selectedIndex=z;draw()}
 $('inkPen').onclick=()=>useInk(9)
 $('inkRub').onclick=()=>useInk(10)
 $('inkAdd').onclick=()=>useInk(9,true)
@@ -658,9 +667,12 @@ $('noisePanel').hidden=idx('tool')<4
 $('reduceNoise').disabled=!selectionMask||!!pathPts.length||raw
 $('selEdgeBar').hidden=!selectionMask
 $('quickFill').disabled=$('fillArea').disabled=!selectionMask||!!pathPts.length||raw
-$('fillArea').title=b.layers?.[b.sel]?.ink?'선택 영역에 색 칠하기 · B':idx('tool')===8?'선택 영역에 블러 적용 · B':'선택 영역 채우기 · B'
-$('quickFill').title=b.layers?.[b.sel]?.ink?'선택 영역에 색 칠하기 · B':idx('tool')===8?'선택 영역에 블러 적용 · B':'선택 영역 채우기 · B ('+(lastPaint===6?'두 색 맞추기':'수동 색상')+')'
-$('eraseSelected').title=$('eraseSelectedPaint').title=b.layers?.[b.sel]?.ink?'선택한 그림 부분 지우기 · Del':'선택 안의 보정 지우기 · Del'
+if(b.layers?.[b.sel]?.cut){
+$('fillArea').title=$('quickFill').title='원본 선택 영역 지우기 · B'
+$('eraseSelected').title=$('eraseSelectedPaint').title='원본 선택 영역 복원 · Del'
+}else $('fillArea').title=b.layers?.[b.sel]?.ink?'선택 영역에 색 칠하기 · B':idx('tool')===8?'선택 영역에 블러 적용 · B':'선택 영역 채우기 · B'
+if(!b.layers?.[b.sel]?.cut)$('quickFill').title=b.layers?.[b.sel]?.ink?'선택 영역에 색 칠하기 · B':idx('tool')===8?'선택 영역에 블러 적용 · B':'선택 영역 채우기 · B ('+(lastPaint===6?'두 색 맞추기':'수동 색상')+')'
+if(!b.layers?.[b.sel]?.cut)$('eraseSelected').title=$('eraseSelectedPaint').title=b.layers?.[b.sel]?.ink?'선택한 그림 부분 지우기 · Del':'선택 안의 보정 지우기 · Del'
 $('eraseSelected').disabled=$('eraseSelectedPaint').disabled=!selectionMask||!!pathPts.length||raw
 $('back').disabled=!areaPast.length&&!b.past?.length;$('forward').disabled=!areaNext.length&&!b.next?.length
 $('history').textContent='취소 가능 '+ (areaPast.length+(b.past?.length||0))+'개 · Ctrl+Z / Ctrl+Y'
@@ -980,15 +992,15 @@ status.textContent=l.name+' · 선택한 부분을 지웠어요. Ctrl+Z로 복�
 $('eraseSelected').onclick=$('eraseSelectedPaint').onclick=eraseSelectedPaint
 $('quickFill').onclick=$('fillArea').onclick=()=>{
 if(!selectionMask||!B()||drag||raw||pathPts.length)return
-let b=B(),l=ensureLayers(b),n=l.ink?9:idx('tool')===8?8:lastPaint
+let b=B(),l=ensureLayers(b),n=l.cut?10:l.ink?9:idx('tool')===8?8:lastPaint
 if(n===8&&!l.coverage?.some(Boolean))return alert('보정이 있는 레이어를 선택해 주세요.')
-if(n!==4&&n!==6&&n!==8&&n!==9)return alert('수동 색상이나 두 색 맞추기를 선택해 주세요.')
+if(n!==4&&n!==6&&n!==8&&n!==9&&n!==10)return alert('수동 색상이나 두 색 맞추기를 선택해 주세요.')
 if(n===6&&sample.length<2)return alert('먼저 두 그림에서 색을 찍어 주세요.')
 if(!l.visible||!l.alpha)return alert('칠할 레이어를 표시하고 불투명도를 높여 주세요.')
 if(+$('power').value)return alert('전체 색감 미리보기를 적용하거나 강도를 0으로 돌려 주세요.')
 startEdit(null,null,[0,0],true,n)
 let d=drag;drag=null
-if(d.changed){commit(d.points,d.n,d.coat,d.coverage,d.work);$('projectStatus').textContent=l.name+(l.ink?' · 선택 영역을 채웠어요.':' · 선택 영역에 보정을 적용했어요.')}
+if(d.changed){commit(d.points,d.n,d.coat,d.coverage,d.work);$('projectStatus').textContent=l.name+(l.cut?' · 원본 선택 영역을 지웠어요.':l.ink?' · 선택 영역을 채웠어요.':' · 선택 영역에 보정을 적용했어요.')}
 else{update();$('projectStatus').textContent=$('layerInfo').textContent=d.skipped?'위 레이어에 칠한 부분은 보호되어 채우지 않았어요.':'변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
 
 $('protectGray').onchange=()=>{if(idx('tool')===6)showColors()}
@@ -1293,6 +1305,11 @@ let base=b.bottom.getContext('2d').getImageData(x,y,w,h),data=base.data
 let entries=[]
 b.layers.forEach((l,i)=>{
 let pic=working&&i===b.sel?working:l.pic
+if(l.cut){
+if(pic&&l.visible&&l.alpha){
+let mask=pic.getContext('2d').getImageData(x,y,w,h).data
+for(let j=3;j<data.length;j+=4)data[j]*=1-mask[j]*l.alpha/25500}
+return}
 if(pic&&l.visible&&l.alpha)entries.push([pic.getContext('2d').getImageData(x,y,w,h).data,l.alpha/100,l.slider,working&&i===b.sel?workingMask:l.coverage,l.ink])})
 // A slider layer contains a delta. Suppress it beneath visible paint without erasing its data.
 let cover=null
@@ -1323,7 +1340,7 @@ b.original??=b.c;b.past??=[];b.past.push(state(b));b.next=[]
 let limit=Math.max(2,Math.min(20,Math.floor(140000000/(10*b.c.width*b.c.height))))
 if(b.past.length>limit)b.past.shift()}
 function upperMasks(b){
-return b.layers.slice(b.sel+1).filter(l=>l.visible&&l.alpha>0&&l.coverage).map(l=>l.coverage)}
+return b.layers.slice(b.sel+1).filter(l=>!l.cut&&l.visible&&l.alpha>0&&l.coverage).map(l=>l.coverage)}
 function showProtection(b){
 $('protectUpper').checked=b.protectUpper!==false
 let above=b.layers.length-b.sel-1
@@ -1343,7 +1360,7 @@ let l=ensureLayers(b)
 showProtection(b)
 $('layerList').innerHTML=b.layers.map((row,i)=>'<div draggable="true" data-layer="'+i+'" class="layerRow '+(i===b.sel?'chosen':'')+'"><button title="표시 전환" onclick="layerAction(\'toggle\','+i+')">'+(row.visible?'●':'○')+'</button><button title="드래그로 순서 이동 · Ctrl+클릭으로 칠한 영역 선택" onclick="layerClick(event,'+i+')">'+(row.ink?'✎ ':'')+row.name.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</button><small>'+row.alpha+'%</small></div>').reverse().join('')
 $('opacityL').value=l.alpha;$('percentL').textContent=l.alpha+'%'
-$('layerInfo').textContent=l.ink&&l.visible&&l.alpha?'✎ 그림 레이어 · 일반 붓 N / 그림 지우개 E':!l.visible||!l.alpha?'선택한 레이어를 표시하고 불투명도를 높여 주세요.':'민트색은 선택한 레이어에 칠한 범위예요.'
+$('layerInfo').textContent=l.cut&&l.visible&&l.alpha?'원본 지우개 · 표시를 끄면 원본이 복원돼요.':l.ink&&l.visible&&l.alpha?'✎ 그림 레이어 · 일반 붓 N / 그림 지우개 E':!l.visible||!l.alpha?'선택한 레이어를 표시하고 불투명도를 높여 주세요.':'민트색은 선택한 레이어에 칠한 범위예요.'
 }
 let layerDrag=null
 const layerListEl=$('layerList')
@@ -1388,13 +1405,15 @@ if(!next[src]||dest<0||dest>=next.length)return
 let moved=next.splice(src,1)[0];next.splice(dest,0,moved);sel=dest}
 if(action==='select'){
 b.sel=i;selectData(b)
-if(idx('tool')>=4&&idx('tool')!==7&&!inlineArea&&!!b.layers[i].ink!==(idx('tool')>=9)){
+if(b.layers[i].cut)chooseTool(10)
+else if(idx('tool')>=4&&idx('tool')!==7&&!inlineArea&&(l.cut||!!b.layers[i].ink!==(idx('tool')>=9))){
 let z=idx('zoom');chooseTool(b.layers[i].ink?9:lastPaint);$('zoom').selectedIndex=z}
 layerUI();draw();return}
 if(action==='add'){let name=prompt('새 색상 레이어 이름','레이어 '+(next.length+1));if(name===null)return;sel=next.length;next.push(blankLayer(name.trim()||'새 레이어'))}
-if(action==='ink'){
+if(action==='ink'||action==='cut'){
 let pic=canvas();pic.width=b.c.width;pic.height=b.c.height
-next.splice(++sel,0,{...blankLayer('그림 '+(next.filter(l=>l.ink).length+1)),ink:true,pic,coverage:new Uint8Array(pic.width*pic.height)})}
+if(action==='cut'){sel=0;next.unshift({...blankLayer('원본 지우개'),cut:true,ink:true,pic,coverage:new Uint8Array(pic.width*pic.height)})}
+else next.splice(++sel,0,{...blankLayer('그림 '+(next.filter(l=>l.ink).length+1)),ink:true,pic,coverage:new Uint8Array(pic.width*pic.height)})}
 if(action==='copy'){
 let copy={...l,name:l.name+' 복사본',pic:l.pic?clonePic(l.pic):null,coverage:l.coverage?.slice(),coat:l.coat?{...l.coat,mask:l.coat.mask.slice(),source:clonePic(l.coat.source)}:null}
 next.splice(++sel,0,copy)}
@@ -1480,13 +1499,13 @@ inlineUI(false);$('quickArea').hidden=!B();
 cancelOutline();$('areaPanel').hidden=n!==7;if(n===7)guideArea()
 $('edgeBox').hidden=n<4
 let shape=n>0&&n<=3,color=(n>=4&&n<=6||n>=8)
-$('inkTools').hidden=!color;$('erase').hidden=n>=9;$('inkOptions').hidden=n<9
+$('inkTools').hidden=!color;$('erase').hidden=n>=9;$('inkOptions').hidden=n!==9
 $('layers').hidden=!color;if(color)layerUI();if(shape)lastShape=n
 if(n===4||n===6)lastPaint=n
 $('canvasTips').hidden=!(shape||color||n===7);$('paintHint').hidden=!(color||n===7);$('shapeGuide').hidden=!shape;$('shapeTools').hidden=!shape;$('colorTools').hidden=!color
 $('pointHint').hidden=n!==0
 $('pointHint').textContent=idx('mode')===2?'전체 색상 선택 중 · 기준점을 찍으려면 기준점 버튼을 누르세요.':'눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.'
-for(let [id,active] of [['pointMode',n===0&&idx('mode')!==2],['areaTab',n===7],['shapeTab',shape],['colorTab',color||(!n&&idx('mode')===2)],['push',n===1],['grow',n===2],['shrink',n===3],['match',n===6],['local',n===4],['erase',n===5],['blurTool',n===8],['inkPen',n===9],['inkRub',n===10]]){
+for(let [id,active] of [['pointMode',n===0&&idx('mode')!==2],['areaTab',n===7],['shapeTab',shape],['colorTab',color||(!n&&idx('mode')===2)],['push',n===1],['grow',n===2],['shrink',n===3],['match',n===6],['local',n===4],['erase',n===5],['blurTool',n===8],['inkPen',n===9],['inkRub',n===10&&!B()?.layers?.[B().sel]?.cut],['cutBase',n===10&&B()?.layers?.[B().sel]?.cut]]){
 $(id).className=active?'selected':''
 }
 }
@@ -1596,7 +1615,7 @@ drag={edit:true,fill,soft:softEdge,id:e?.pointerId,c,o:B(),n,r,t,last:t,f:(fill&
 originalPreview=n>=4&&+$('power').value?ctx.getImageData(0,0,w,h):null
 if(n>=4){
 let b=B(),layer=ensureLayers(b)
-drag.protectedMasks=n!==5&&$('protectUpper').checked?upperMasks(b):[]
+drag.cut=layer.cut;drag.protectedMasks=!layer.cut&&n!==5&&$('protectUpper').checked?upperMasks(b):[]
 drag.source=layer.pic||b.bottom;drag.work=clonePic(drag.source)
 drag.ctx=drag.work.getContext('2d')
 drag.coverage=(!originalPreview&&B().coverage)?B().coverage.slice():new Uint8Array(w*h)
@@ -1693,7 +1712,7 @@ let blocked=false
 for(let k=0;k<d.protectedMasks.length;k++)if(d.protectedMasks[k][m]){blocked=true;break}
 if(blocked){d.skipped=true;continue}
 if(d.n>=9){
-let j=4*m,old=d.base[j+3]/255,paint=d.n===9?a:0,keep=old*(1-a),alpha=paint+keep
+let j=4*m,old=d.base[j+3]/255,paint=d.cut||d.n===9?a:0,keep=old*(1-a),alpha=paint+keep
 d.mask[m]=opacity
 if(!alpha&&!old)continue
 for(let k=0;k<3;k++)buf[p+k]=alpha?(paint*d.ink[k]+keep*d.base[j+k])/alpha:0
@@ -1807,7 +1826,7 @@ if(sample.length===2)suggest()
 draw()}
 function showColors(){
 if(idx('tool')>=9){
-$('help').textContent=idx('tool')===9?'일반 붓 · Alt + 클릭으로 색 추출 · E로 그림 지우개':'그림 지우개 · 현재 그림 레이어에 그린 부분만 지워요. E로 붓 복귀'
+$('help').textContent=B()?.layers?.[B().sel]?.cut?'원본 지우개 · 그림 레이어는 유지돼요. 선택 후 B로 지우고 Del로 복원해요.':idx('tool')===9?'일반 붓 · Alt + 클릭으로 색 추출 · E로 그림 지우개':'그림 지우개 · 현재 그림 레이어에 그린 부분만 지워요. E로 붓 복귀'
 return}
 if(idx('tool')===8){
 $('help').textContent=B()?.coverage?.some(Boolean)?'현재 레이어의 색 경계를 문질러 부드럽게 하세요. Q로 칠한 영역 표시를 끄면 결과가 잘 보여요.':'보정이 있는 레이어를 선택하세요. 원본과 다른 레이어는 흐려지지 않아요.'
