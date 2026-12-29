@@ -59,6 +59,9 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <small>채우기는 현재 레이어에 마지막으로 사용한 색상 보정 설정을 적용해요. 투명한 곳은 그대로 남아요.</small></div>
 <div id=brush hidden><div id=recommend hidden><b>추천 조절값</b><div id=values></div><small id=recNote></small></div><p id=help></p>
 <div id=layers hidden><div class=row><b style="margin-right:auto">색상 레이어</b><button onclick="layerAction('add')">＋ 추가</button><button onclick="layerAction('rename')">이름</button><button onclick="layerAction('remove')">삭제</button></div><div id=layerList></div>
+<div class=row style="margin:7px 0"><button id=layerUp>↑ 위로</button><button id=layerDown>↓ 아래로</button></div>
+<label style="display:block;padding:6px"><input id=protectUpper type=checkbox checked> 위 레이어의 칠한 영역 보호</label>
+<small id=upperHint style="display:block;margin:5px 0 10px"></small>
 <div class=row style="margin-bottom:6px"><button id=selectArea title="Ctrl + 레이어 이름 클릭">칠한 영역 선택</button><button id=releaseArea disabled>해제 · Ctrl+D</button></div>
 <small id=selectionStatus hidden style="display:block;color:#ffda80;overflow-wrap:anywhere"></small>
 <button id=fillArea class=hot disabled style="width:100%;margin:6px 0">선택 영역 채우기 · B</button>
@@ -418,7 +421,7 @@ let d=drag;if(!d||d.id!==e.pointerId)return
 drag=null;c.style.cursor='crosshair'
 if(d.pickMask){paintPick(d,pos(d.o,e));changeArea(d.pickMask,'브러시 선택');return}
 if(d.area){let t=pos(d.o,e);if(idx('areaType')===0)pathPts[1]=t;else pathPts.push(t);if(pathPts.length<3&&idx('areaType')===1){cancelOutline();draw()}else closeOutline();return}
-if(d.edit){stroke(d,pos(d.o,e));if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work);else update();return}
+if(d.edit){stroke(d,pos(d.o,e));if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work);else{update();if(d.skipped)$('layerInfo').textContent='위 레이어에 칠한 부분은 보호되어 건너뛰었어요.'}return}
 if(d.shoulder||editing()||d.moved||idx('view')||d.i>=0)return draw()
 let o=d.o,t=pos(o,e),[s,x,y]=o.tr
 if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return draw()
@@ -727,7 +730,7 @@ if(+$('power').value)return alert('전체 색감 미리보기를 적용하거나
 startEdit(null,null,[0,0],true,n)
 let d=drag;drag=null
 if(d.changed){commit(d.points,d.n,d.coat,d.coverage,d.work);$('projectStatus').textContent=l.name+' · 선택 영역에 보정을 적용했어요.'}
-else{update();$('projectStatus').textContent=$('layerInfo').textContent='변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
+else{update();$('projectStatus').textContent=$('layerInfo').textContent=d.skipped?'위 레이어에 칠한 부분은 보호되어 채우지 않았어요.':'변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
 
 $('protectGray').onchange=()=>{if(idx('tool')===6)showColors()}
 function setNoiseStrength(value){
@@ -897,9 +900,20 @@ resetAreaHistory()
 b.original??=b.c;b.past??=[];b.past.push(state(b));b.next=[]
 let limit=Math.max(2,Math.min(20,Math.floor(140000000/(10*b.c.width*b.c.height))))
 if(b.past.length>limit)b.past.shift()}
+function upperMasks(b){
+return b.layers.slice(b.sel+1).filter(l=>l.visible&&l.alpha>0&&l.coverage).map(l=>l.coverage)}
+function showProtection(b){
+let above=b.layers.length-b.sel-1
+$('layerUp').disabled=!above
+$('layerDown').disabled=b.sel===0
+$('upperHint').textContent=!$('protectUpper').checked?'겹쳐 칠하면 보정이 더해져요.':!above?'맨 위 레이어예요. 아래 레이어에서 칠할 때 이 영역이 보호돼요.':'브러시와 채우기는 위쪽의 보이는 레이어에 칠한 곳을 건너뛰어요. 기존 보정은 유지돼요.'}
+$('protectUpper').onchange=()=>{if(B())showProtection(B())}
+$('layerUp').onclick=()=>layerAction('move',1)
+$('layerDown').onclick=()=>layerAction('move',-1)
 function layerUI(){
 let b=B();if(!b)return
 let l=ensureLayers(b)
+showProtection(b)
 $('layerList').innerHTML=b.layers.map((row,i)=>'<div class="layerRow '+(i===b.sel?'chosen':'')+'"><button title="표시 전환" onclick="layerAction(\'toggle\','+i+')">'+(row.visible?'●':'○')+'</button><button title="Ctrl+클릭으로 칠한 영역 선택" onclick="layerClick(event,'+i+')">'+row.name.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</button><small>'+row.alpha+'%</small></div>').reverse().join('')
 $('opacityL').value=l.alpha;$('percentL').textContent=l.alpha+'%'
 $('layerInfo').textContent=!l.visible||!l.alpha?'선택한 레이어를 표시하고 불투명도를 높여 주세요.':'민트색은 선택한 레이어에 칠한 범위예요.'
@@ -908,6 +922,10 @@ function layerClick(e,i){if(e.ctrlKey||e.metaKey)selectPaint(i);else layerAction
 function layerAction(action,i){
 let b=B();if(!b||drag||raw)return
 let l=ensureLayers(b),next=b.layers.slice(),sel=b.sel
+if(action==='move'){
+let dest=sel+i
+if(dest<0||dest>=next.length)return
+next.splice(sel,1);next.splice(dest,0,l);sel=dest}
 if(action==='select'){b.sel=i;selectData(b);layerUI();draw();return}
 if(action==='add'){let name=prompt('새 색상 레이어 이름','레이어 '+(next.length+1));if(name===null)return;sel=next.length;next.push(blankLayer(name.trim()||'새 레이어'))}
 if(action==='rename'){let name=prompt('레이어 이름 변경',l.name);if(!name?.trim())return;next[sel]={...l,name:name.trim()}}
@@ -1080,6 +1098,7 @@ drag={edit:true,fill,soft:softEdge,id:e?.pointerId,c,o:B(),n,r,t,last:t,f:(fill&
 originalPreview=n>=4&&+$('power').value?ctx.getImageData(0,0,w,h):null
 if(n>=4){
 let b=B(),layer=ensureLayers(b)
+drag.protectedMasks=n!==5&&$('protectUpper').checked?upperMasks(b):[]
 drag.source=layer.pic||b.bottom;drag.work=clonePic(drag.source)
 drag.ctx=drag.work.getContext('2d')
 drag.coverage=(!originalPreview&&B().coverage)?B().coverage.slice():new Uint8Array(w*h)
@@ -1138,6 +1157,9 @@ if(selectionMask&&!selectionMask[m])continue
 if(d.fill)a=f
 let opacity=Math.round(a*255)
 if(opacity<=d.mask[m]||!buf[p+3])continue
+let blocked=false
+for(let k=0;k<d.protectedMasks.length;k++)if(d.protectedMasks[k][m]){blocked=true;break}
+if(blocked){d.skipped=true;continue}
 d.changed=true;d.mask[m]=opacity
 let prior=d.o.coverage?.[m]||0
 if(d.n===5)d.coverage[m]=Math.round(prior*(1-a))
