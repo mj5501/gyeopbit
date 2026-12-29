@@ -38,7 +38,7 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <button id=toneOpen disabled style="width:100%;margin:0 0 10px;border-color:#64998f;color:#a5e8dc">슬라이더로 색상 조절</button><div class=choice id=shapeTools hidden><button id=push>밀기</button><button id=grow>확대</button><button id=shrink>축소</button></div><div id=shapeGuide hidden style="margin:8px 0 14px"><label style="display:block"><input type=checkbox id=shapeDots checked> 기준점 보이기 · G</label><small id=dotNote></small></div>
 <div class=choice id=colorTools hidden><button id=match>두 색 맞추기</button><button id=local>수동 색상</button><button id=erase>지우개 · E</button></div>
 <div id=pairButtons><div class=row><button id=headFit disabled>머리 크기</button><button id=neckFit disabled>목 길이</button><button id=waistFit disabled>허리너비</button><button id=shoulderFit disabled>어깨너비 맞추기</button><button id=eyeFit disabled>눈 간격 맞추기</button></div><small>눈은 4번, 머리·목·어깨는 6번까지 필요해요. 허리너비는 9번과 10번에 화면 왼쪽과 오른쪽 허리띠 끝을 찍으세요.</small></div><div id=shoulderBox style="padding:10px;background:#17191e;border-radius:10px;margin:10px 0"><b>어깨 중앙</b><p>6번까지 찍은 뒤 목 아래 중심점으로 드래그하세요. 양쪽 그림을 따로 조정할 수 있어요.</p><div class=row><button id=autoA>기준 · 자동</button><button id=autoB>비교 · 자동</button></div><small>자동 복원 후 같은 버튼을 다시 누르면 직접 찍은 어깨 중앙으로 돌아가요.</small></div><p id=torsoInfo style="color:#ffcf91">8번은 허리띠 중앙이에요.</p><button id=torsoGo class=hot disabled>상체 길이 맞추기</button><p id=pointHint>눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.</p>
-<div id=quickArea hidden><button id=allPaint style="width:100%;margin-bottom:7px">이미지 전체 선택 · Ctrl+A</button><small>칠할 영역 선택</small><div class=choice><button id=quick0>사각형<kbd>M</kbd></button><button id=quick1>올가미<kbd>L</kbd></button><button id=quick2>다각형<kbd>F</kbd></button><button id=quick3>마법봉<kbd>W</kbd></button></div></div><select hidden id=tool><option>비교 · 기준점 / 색 찍기</option><option>밀기 · 윤곽 이동</option><option>확대 · 볼륨 키우기</option><option>축소 · 볼륨 줄이기</option><option>부분 색상 · 칠하기</option><option>지우개 · 부분 색상만</option><option>두 색 맞추기 · 조절값 추천</option><option>선택</option></select>
+<div id=quickArea hidden><button id=allPaint style="width:100%;margin-bottom:7px">이미지 전체 선택 · Ctrl+A</button><small>칠할 영역 선택</small><div class=choice><button id=quick0>사각형<kbd>M</kbd></button><button id=quick1>올가미<kbd>L</kbd></button><button id=quick2>다각형<kbd>F</kbd></button><button id=quick3>마법봉<kbd>W</kbd></button><button id=quick4>브러시<kbd>S</kbd></button></div></div><select hidden id=tool><option>비교 · 기준점 / 색 찍기</option><option>밀기 · 윤곽 이동</option><option>확대 · 볼륨 키우기</option><option>축소 · 볼륨 줄이기</option><option>부분 색상 · 칠하기</option><option>지우개 · 부분 색상만</option><option>두 색 맞추기 · 조절값 추천</option><option>선택</option></select>
 <button id=cancelPick hidden style="width:100%;margin:0 0 10px;color:#ffbfaa;border-color:#d79f8e">↶ 색 다시 찍기 취소 · Esc</button><div id=noisePanel hidden style="margin:10px 0;padding:10px;background:#17191e;border-radius:10px">
 <b>색 얼룩 완화</b>
 <label style="display:block;margin:6px 0"><input type=checkbox id=protectGray> 무채색 보호</label>
@@ -48,8 +48,10 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <button id=reduceNoise disabled style="width:100%;border-color:#64998f">선택 영역 색 얼룩 완화</button>
 <small id=noiseHint>영역을 선택하면 밝기와 윤곽을 유지하며 색 차이를 줄여요. 결과는 새 레이어에 담아요.</small></div><div id=areaPanel hidden>
 <h3>영역 선택</h3><button id=allImage class=hot style="width:100%;margin-bottom:10px">이미지 전체 선택 · Ctrl+A</button>
-<select id=areaType style="width:100%"><option>사각형</option><option>자유 올가미</option><option>다각형 올가미</option><option>마법봉</option></select>
-<p>방식　<select id=combine autocomplete=off><option>새로 선택</option><option>선택에 추가</option><option>선택에서 빼기</option><option>겹치는 부분만</option></select><br><small id=combineHint role=status></small></p>
+<select id=areaType style="width:100%"><option>사각형</option><option>자유 올가미</option><option>다각형 올가미</option><option>마법봉</option><option>브러시 선택</option></select>
+<div id=brushSelectOptions hidden><div class=choice style="margin:10px 0"><button id=brushPlus class=selected>선택에 추가</button><button id=brushMinus>선택에서 빼기</button></div>
+반경 <input id=pickRadius type=range min=1 max=450 value=30 style="width:55%"> <output id=pickPx>30 px</output></div>
+<p id=combineRow>방식　<select id=combine autocomplete=off><option>새로 선택</option><option>선택에 추가</option><option>선택에서 빼기</option><option>겹치는 부분만</option></select><br><small id=combineHint role=status></small></p>
 <div id=wandOptions hidden>색 허용치 <input id=tolerance type=range min=0 max=150 value=25><output id=tolVal>25</output><p><input type=checkbox checked id=linked> 인접한 색만 선택</p></div>
 <p id=areaNote></p><div id=polyOptions hidden><button id=finishPoly>다각형 닫기 · Enter</button></div>
 <button id=sizeStart class=hot>선택 영역 크기·위치 조절 · T</button><p id=areaState style="color:#ffcf71"></p>
@@ -80,7 +82,7 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <p>기준 → 비교 적용본 순서입니다. 비율은 머리 높이를 100으로 봅니다. 고개 각도, 원근, 표정이 다르면 수치가 달라져요.</p><hr><h3>수정 힌트</h3><div id=tips>기준점을 찍으면 차이가 큰 항목부터 보여 드려요.</div></aside></main>
 <div id=originalFlag hidden>비교 그림 · 보정 전 원본</div>
 <details id=keys><summary>⌨ 단축키</summary>
-<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>마법봉 <kbd>W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 영역 채우기 <kbd>B</kbd></div><div>선택 안의 현재 레이어 보정 지우기 <kbd>Delete</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
+<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>브러시 선택 / 빼기 <kbd>S / Alt + 드래그</kbd></div><div>마법봉 <kbd>W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 영역 채우기 <kbd>B</kbd></div><div>선택 안의 현재 레이어 보정 지우기 <kbd>Delete</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
 <div id=ring hidden></div><span id=sizeTag></span><dialog id=resizeDlg>
 <div class=row><strong>선택 영역 크기·위치 조절</strong><button style="margin-left:auto" id=cancelSize>취소 · Esc</button><button class=hot id=applySize>적용</button></div>
 <div id=sizeGrid><div id=compareSize><div id=sizeNames><span id=refCaption></span><span id=editCaption></span></div>
@@ -330,7 +332,11 @@ g.drawImage(o===b?(raw?(o.original||o.c):out):o.c,0,0)
 if(o===b&&!raw&&!v&&$('showPaint').checked&&!(drag?.edit&&drag.n<4)){
 g.globalAlpha=+$('maskAlpha').value/100
 paintMask(g,drag?.coverage||b.coverage,out.width,out.height)}
-if(o===b&&selectionLine&&!raw&&!v&&idx('tool')>=4){g.globalAlpha=1;g.drawImage(selectionLine,0,0)
+if(!brushPicking())pickCache=null
+if(o===b&&brushPicking()&&!raw){
+let mask=drag?.pickMask||selectionMask
+if(mask){g.globalAlpha=.42;g.drawImage(pickOverlay(mask,b.c.width,b.c.height),0,0)}}
+if(o===b&&selectionLine&&!raw&&!v&&idx('tool')>=4&&!drag?.pickMask){g.globalAlpha=1;g.drawImage(selectionLine,0,0)
 if(selectionMask===fullArea){g.save();g.setTransform(2,0,0,2,0,0);g.lineWidth=2;g.strokeStyle='#392413';g.strokeRect(x,y,s*out.width,s*out.height);g.setLineDash([6,4]);g.strokeStyle='#ffce59';g.strokeRect(x,y,s*out.width,s*out.height);g.restore()}}
 if(!raw&&(!v||top))drawGridLines(g,x,y,s*o.c.width,s*o.c.height)
 if(o===b&&selecting()&&!raw){g.globalAlpha=1;previewArea(g,s,x,y)}
@@ -392,6 +398,8 @@ c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{
 if(id==='cb'&&selecting()){
 let t=pos(B(),e)
+if(brushPicking()&&!e.shiftKey)ring(e)
+if(drag?.pickMask&&drag.id===e.pointerId){paintPick(drag,t);draw();return}
 if(drag?.area&&drag.id===e.pointerId){if(idx('areaType')===0)pathPts[1]=t;else if(dist(t,pathPts.at(-1))*B().tr[0]>=1)pathPts.push(t);draw();return}
 if(!drag&&pathPts.length&&idx('areaType')===2){hoverPt=t;draw();return}}
 if(id==='cb'&&editing()&&!selecting()&&!(idx('tool')===6&&sample.length<2))ring(e)
@@ -404,10 +412,11 @@ if(d.shoulder)d.o.p.shoulder=pos(d.o,e)
 else if(d.i>=0)d.o.p[d.i]=pos(d.o,e)
 else{c.style.cursor='grabbing';d.m.x=d.left+dx;d.m.y=d.top+dy}
 draw()}
-c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId){let was=drag.edit;if(drag.area){cancelOutline();draw()}drag=null;if(was)update()};c.style.cursor='crosshair'}
+c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId){let was=drag.edit,area=drag.area;drag=null;if(area){cancelOutline();draw()}if(was)update()};c.style.cursor='crosshair'}
 c.onpointerup=e=>{
 let d=drag;if(!d||d.id!==e.pointerId)return
 drag=null;c.style.cursor='crosshair'
+if(d.pickMask){paintPick(d,pos(d.o,e));changeArea(d.pickMask,'브러시 선택');return}
 if(d.area){let t=pos(d.o,e);if(idx('areaType')===0)pathPts[1]=t;else pathPts.push(t);if(pathPts.length<3&&idx('areaType')===1){cancelOutline();draw()}else closeOutline();return}
 if(d.edit){stroke(d,pos(d.o,e));if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work);else update();return}
 if(d.shoulder||editing()||d.moved||idx('view')||d.i>=0)return draw()
@@ -501,9 +510,9 @@ inlineArea=v
 $('areaPanel').hidden=!v&&idx('tool')!==7
 $('brush').hidden=v||!idx('tool')||idx('tool')===7
 $('paintArea').textContent=v?'선택 유지하고 브러시로 · Esc':'색상 보정으로 이동 →'
-for(let i=0;i<4;i++)$('quick'+i).className=v&&idx('areaType')===i?'selected':''}
+for(let i=0;i<5;i++)$('quick'+i).className=v&&idx('areaType')===i?'selected':''}
 function returnToBrush(){
-cancelOutline();inlineUI(false)
+$('ring').hidden=true;cancelOutline();inlineUI(false)
 if(idx('tool')===4)$('help').textContent='색상·채도·밝기·온도를 정하고 오른쪽 그림에 칠하세요.'
 draw()}
 function startArea(mode){
@@ -514,14 +523,16 @@ $('view').selectedIndex=0
 if(n>=4&&n<=6){inlineUI(true);$('ring').hidden=true;guideArea()}
 else chooseTool(7)
 $('zoom').selectedIndex=z;draw()}
-for(let i=0;i<4;i++)$('quick'+i).onclick=()=>startArea(i)
+for(let i=0;i<5;i++)$('quick'+i).onclick=()=>startArea(i)
 const selecting=()=>(inlineArea||idx('tool')===7)&&!idx('view')
-const toolNames=['사각형','자유 올가미','다각형 올가미','마법봉']
+const toolNames=['사각형','자유 올가미','다각형 올가미','마법봉','브러시 선택']
 function guideArea(){
 let mode=idx('areaType')
+$('brushSelectOptions').hidden=mode!==4
+$('combineRow').hidden=mode===4
 $('wandOptions').hidden=mode!==3
 $('polyOptions').hidden=mode!==2
-$('areaNote').textContent=['오른쪽 그림에서 대각선으로 드래그하세요.','원하는 부분을 감싸듯 그린 뒤 놓으세요.','모서리를 차례로 찍고 첫 점을 다시 누르거나 Enter로 닫으세요. Backspace는 한 점 취소, Esc는 그리기 취소예요.','여러 곳을 이어서 찍으려면 ‘선택에 추가’를 고르세요. 허용치를 높이면 더 넓은 색 범위가 잡혀요.'][mode]
+$('areaNote').textContent=['오른쪽 그림에서 대각선으로 드래그하세요.','원하는 부분을 감싸듯 그린 뒤 놓으세요.','모서리를 차례로 찍고 첫 점을 다시 누르거나 Enter로 닫으세요. Backspace는 한 점 취소, Esc는 그리기 취소예요.','여러 곳을 이어서 찍으려면 ‘선택에 추가’를 고르세요. 허용치를 높이면 더 넓은 색 범위가 잡혀요.','오른쪽 그림에 칠하면 노란 부분이 선택돼요. Alt + 드래그로 빼기 · E로 추가/빼기 전환 · [ ] 크기 조절'][mode]
 $('areaNote').textContent+=' · Esc로 선택 유지 후 종료 · Ctrl+D로 선택 해제'
 $('help').textContent=$('areaNote').textContent}
 function cancelOutline(){pathPts=[];hoverPt=null}
@@ -538,7 +549,7 @@ function setArea(mask,name){
 let b=B();if(!b)return
 if(!mask?.some(Boolean)){unselectPaint();draw();return}
 let layer={name}
-selectionMask=mask.slice();fullArea=mask.every(Boolean)?selectionMask:null
+selectionMask=mask.slice();if(pickCache?.mask===mask)pickCache.mask=selectionMask;fullArea=mask.every(Boolean)?selectionMask:null
 let w=b.c.width,h=b.c.height
 selectionLine=canvas();selectionLine.width=w;selectionLine.height=h
 let g=selectionLine.getContext('2d'),patch=g.getImageData(0,0,w,h),pixels=patch.data
@@ -602,10 +613,45 @@ push(seed)
 while(head<tail){let i=q[head++];if(i%w)push(i-1);if(i%w!==w-1)push(i+1);if(i>=w)push(i-w);if(i+w<n)push(i+w)}
 }else for(let i=0;i<n;i++)if(matches(i))mask[i]=255
 mergeArea(mask)}
+let pickSubtract=false,pickCache=null,pickAlt=false
+function brushPicking(){return selecting()&&idx('areaType')===4}
+function setPickSubtract(v){
+pickSubtract=v
+$('brushPlus').className=v?'':'selected'
+$('brushMinus').className=v?'selected':''
+refreshRing()}
+$('brushPlus').onclick=()=>setPickSubtract(false)
+$('brushMinus').onclick=()=>setPickSubtract(true)
+$('pickRadius').oninput=()=>{$('pickPx').value=$('pickRadius').value+' px';refreshRing()}
+function pickOverlay(mask,w,h){
+if(pickCache?.mask===mask)return pickCache.pic
+let pic=canvas();pic.width=w;pic.height=h
+let ctx=pic.getContext('2d'),im=ctx.getImageData(0,0,w,h)
+for(let i=0;i<mask.length;i++)if(mask[i]){im.data[i*4]=255;im.data[i*4+1]=196;im.data[i*4+2]=36;im.data[i*4+3]=255}
+ctx.putImageData(im,0,0);pickCache={pic,mask,ctx,im};return pic}
+function paintPick(d,t){
+let {width:w,height:h}=d.o.c,mask=d.pickMask,r=+$('pickRadius').value
+pickOverlay(mask,w,h)
+let {ctx,im}=pickCache,[x,y]=d.last,dx=t[0]-x,dy=t[1]-y,len=dx*dx+dy*dy
+let left=Math.max(0,Math.floor(Math.min(x,t[0])-r)),top=Math.max(0,Math.floor(Math.min(y,t[1])-r))
+let right=Math.min(w,Math.ceil(Math.max(x,t[0])+r)),bottom=Math.min(h,Math.ceil(Math.max(y,t[1])+r))
+for(let j=top;j<bottom;j++)for(let i=left;i<right;i++){
+let u=i+.5-x,v=j+.5-y,k=Math.max(0,Math.min(1,(u*dx+v*dy)/(len||1)))
+if((u-k*dx)**2+(v-k*dy)**2>r*r)continue
+let m=j*w+i
+mask[m]=d.subtract?0:255
+im.data[m*4]=255;im.data[m*4+1]=196;im.data[m*4+2]=36;im.data[m*4+3]=mask[m]}
+if(right>left&&bottom>top)ctx.putImageData(im,0,0,left,top,right-left,bottom-top)
+d.last=t}
 function beginArea(e,c,t,o){
 let [s,x,y]=o.tr
 if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return
 let type=idx('areaType')
+if(type===4){
+let w=o.c.width,h=o.c.height
+drag={area:true,pickMask:selectionMask?.slice()||new Uint8Array(w*h),subtract:pickSubtract||!!e.altKey,id:e.pointerId,c,o,last:t}
+if(pickCache&&pickCache.mask===selectionMask)pickCache.mask=drag.pickMask
+c.setPointerCapture(e.pointerId);ring(e);paintPick(drag,t);draw();return}
 if(type===3)return wandAt(t)
 if(type===2){
 if(pathPts.length>=3&&dist(t,pathPts[0])*s<10)return closeOutline()
@@ -952,6 +998,7 @@ if($('toneDialog').open||pairDialog.open||batchDlg.open)return; if(gridShortcut(
 if(B()&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyA'||e.key==='a'||e.key==='A')&&!e.target?.isContentEditable&&!['text','number','search','password'].includes(e.target?.type)&&e.target?.tagName!=='TEXTAREA'){
 e.preventDefault();if(!e.repeat)selectFullImage();return}
 if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!drag&&!raw&&!e.repeat&&e.code==='KeyT'&&selectionMask){e.preventDefault();$('sizeStart').onclick();return}
+if(drag?.pickMask&&e.key==='Escape'){e.preventDefault();drag=null;draw();return}
 if(selecting()&&!drag&&e.key==='Escape'){
 e.preventDefault()
 if(!e.repeat){if(pathPts.length){cancelOutline();draw()}else leaveSelection()}
@@ -966,6 +1013,8 @@ if((e.key==='Delete'||code==='Delete')&&(selectionMask||selecting())&&e.target?.
 e.preventDefault();if(!drag&&!e.repeat)eraseSelectedPaint();return}
 if(code==='KeyB'&&selectionMask&&idx('tool')>=4&&e.target?.tagName!=='TEXTAREA'){
 e.preventDefault();if(!e.repeat)$('quickFill').onclick();return}
+if(code==='KeyS'){e.preventDefault();if(!e.repeat&&!drag){setPickSubtract(false);startArea(4)}return}
+if(code==='KeyE'&&brushPicking()){e.preventDefault();if(!e.repeat&&!drag)setPickSubtract(!pickSubtract);return}
 if(['KeyM','KeyL','KeyF','KeyW'].includes(code)){
 e.preventDefault();if(!e.repeat)startArea(code==='KeyM'?0:code==='KeyW'?3:(code==='KeyF'||e.shiftKey)?2:1);return}
 if(e.code==='Space'||e.key===' '){e.preventDefault();if(!drag&&!e.repeat){spaceHeld=true;syncPreview()}return}
@@ -1003,22 +1052,23 @@ if(!editing())return
 let smaller=e.key==='['||e.code==='BracketLeft'
 if(!smaller&&e.key!==']'&&e.code!=='BracketRight')return
 e.preventDefault()
-let slider=$('radius')
+let slider=$(brushPicking()?'pickRadius':'radius')
 let current=+slider.value
 let next=Math.round(current*(smaller?.8:1.25))
 slider.value=Math.min(450,Math.max(1,smaller?Math.min(current-1,next):Math.max(current+1,next)))
 slider.oninput();refreshRing()}
 function refreshRing(){
-$('ring').className=softEdge&&idx('tool')>=4?'soft':''
+let picking=brushPicking()
+$('ring').className=!picking&&softEdge&&idx('tool')>=4?'soft':''
 let r=$('ring')
-if(!editing()||selecting()){r.hidden=true;return}
+if(!editing()||(selecting()&&!picking)){r.hidden=true;return}
 if(r.hidden)return
-let size=2*B().tr[0]*$('radius').value
+let rad=$(picking?'pickRadius':'radius').value,size=2*B().tr[0]*rad
 r.style.width=r.style.height=size+'px'
-$('sizeTag').textContent='반경 '+$('radius').value+' px'
+$('sizeTag').textContent=(picking?((drag?.pickMask?drag.subtract:pickSubtract||pickAlt)?'빼기 ':'추가 '):'반경 ')+rad+' px'
 $('sizeTag').style.left=(parseFloat(r.style.left)+12)+'px'
 $('sizeTag').style.top=(parseFloat(r.style.top)+16)+'px'}
-function ring(e){let r=$('ring');r.hidden=false;r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';refreshRing()}
+function ring(e){pickAlt=!!e.altKey;let r=$('ring');r.hidden=false;r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';refreshRing()}
 $('radius').addEventListener('input',refreshRing)
 $('cb').onpointerleave=()=> $('ring').hidden=true
 window.addEventListener('scroll',()=>$('ring').hidden=true)
