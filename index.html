@@ -551,7 +551,7 @@ c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId){let was=
 c.onpointerup=e=>{
 let d=drag;if(!d||d.id!==e.pointerId)return
 drag=null;c.style.cursor='crosshair'
-if(d.pickMask){paintPick(d,pos(d.o,e));changeArea(d.pickMask,'브러시 선택');return}
+if(d.pickMask){paintPick(d,pos(d.o,e));changeArea(autoEdge(d.pickMask,d.o.c.width,d.o.c.height),'브러시 선택');return}
 if(d.area){let t=pos(d.o,e);if(idx('areaType')===0)pathPts[1]=t;else pathPts.push(t);if(pathPts.length<3&&idx('areaType')===1){cancelOutline();draw()}else closeOutline();return}
 if(d.edit){stroke(d,pos(d.o,e));if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work);else{update();if(d.skipped)$('layerInfo').textContent='위 레이어에 칠한 부분은 보호되어 건너뛰었어요.'}return}
 if(d.shoulder||editing()||d.moved||idx('view')||d.i>=0)return draw()
@@ -686,7 +686,7 @@ function selectPaint(i){
 let b=B();if(!b||drag||raw)return
 let layer=b.layers[i??b.sel],mask=layer?.coverage
 if(!mask?.some(Boolean)){alert('이 레이어에 칠한 곳이 없어요. 기존 선택은 그대로 유지됩니다.');return}
-changeArea(mask,layer.name)}
+changeArea(autoEdge(mask,b.c.width,b.c.height),layer.name)}
 let pathPts=[],hoverPt=null
 const areaPast=[],areaNext=[]
 function resetAreaHistory(){similarPick=null;areaPast.length=areaNext.length=0}
@@ -729,21 +729,44 @@ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
 let p=y*w+x,v=raw[p]
 if(v===0||v===255)continue
 result[p]=Math.round((4*v+raw[p-1]+raw[p+1]+raw[p-w]+raw[p+w])/8)}
+if(!step)for(let i=0;i<src.length;i++)result[i]=src[i]>=128?Math.max(128,result[i]):Math.min(127,result[i])
 result.soft=true}
 return any?result:null}
+let edgePx=1
+function loadEdge(){
+let v
+try{v=localStorage.getItem('gyeopbit.edgePx')}catch{}
+edgePx=v!=null&&/^([0-9]|[1-4][0-9]|50)$/.test(v)?Number(v):1
+syncEdge()}
+function syncEdge(){
+for(let p of ['selEdge','toneEdge']){
+$(p+'Style').selectedIndex=edgePx?1:0
+$(p+'Feather').hidden=!edgePx
+$(p+'Width').value=edgePx||1
+$(p+'Smooth').title='현재 선택에 적용 · 다음 선택부터 자동 적용'
+$(p+'Msg').textContent=edgePx?'자동 '+edgePx+'px':'선명한 끝 유지'}}
+function autoEdge(mask,w,h){
+if(!mask)return null
+if(!edgePx)return mask.soft?mask.map(v=>v>=128?255:0):mask
+return offsetMask(mask,w,h,0,edgePx)}
+loadEdge()
 function setupOffset(prefix,modal){
 let el=k=>$(prefix+k)
-el('Style').onchange=()=>el('Feather').hidden=!idx(prefix+'Style')
+function remember(){
+edgePx=idx(prefix+'Style')?Math.min(50,Math.max(1,Math.round(+el('Width').value||1))):0
+syncEdge()
+try{localStorage.setItem('gyeopbit.edgePx',String(edgePx))}catch{}}
+el('Style').onchange=el('Width').onchange=remember
 function run(sign){
 let t=modal?toneJob:null,mask=modal?t?.mask:selectionMask
 if(!mask||drag||raw||t?.stroke||t?.path.length||(!modal&&pathPts.length))return
 let step=Math.min(300,Math.max(1,Math.round(+el('Step').value||1))),width=Math.min(50,Math.max(1,Math.round(+el('Width').value||1)))
-el('Step').value=step;el('Width').value=width
+el('Step').value=step;el('Width').value=width;remember()
 let next=offsetMask(mask,B().c.width,B().c.height,sign*step,idx(prefix+'Style')?width:0)
-el('Msg').textContent=next?'':'선택이 사라져요. 축소 값을 줄여 주세요.'
+el('Msg').textContent=next?el('Msg').textContent:'선택이 사라져요. 축소 값을 줄여 주세요.'
 if(!next)return
 if(!next.some(v=>v>=128)){el('Msg').textContent='퍼짐을 줄여 주세요.';return}
-if(modal){t.seed=null;toneSelect(next)}
+if(modal){t.seed=null;toneSelect(next,0,null,false,true)}
 else changeArea(next,'선택선 조절')}
 el('Grow').onclick=()=>run(1);el('Shrink').onclick=()=>run(-1);el('Smooth').onclick=()=>run(0)}
 setupOffset('selEdge',false);setupOffset('toneEdge',true)
@@ -838,7 +861,8 @@ restoreCombination()
 function mergeArea(mask,prev=selectionMask,op=idx('combine'),replace=false){
 if(!prev&&op===2){draw();return}
 if(prev?.soft&&op)mask.soft=true
-if(prev&&op)for(let i=0;i<mask.length;i++)mask[i]=op===1?mask[i]||prev[i]:op===2?(mask[i]?0:prev[i]):prev[i]&&mask[i]
+if(prev&&op)for(let i=0;i<mask.length;i++)mask[i]=op===1?mask[i]||prev[i]:op===2?(mask[i]?0:prev[i]):prev[i]>=128?mask[i]:0
+mask=autoEdge(mask,B().c.width,B().c.height)
 if(replace)setArea(mask,toolNames[idx('areaType')]);else changeArea(mask,toolNames[idx('areaType')])}
 function outlinePoints(){
 if(idx('areaType')!==0||pathPts.length<2)return pathPts
@@ -1140,13 +1164,14 @@ g.restore()}
 function outlineRect(p){
 let [[x,y],[u,v]=p[0]]=p
 return [[x,y],[u,y],[u,v],[x,v]]}
-function toneSelect(mask,op=0,previous=toneJob.mask,retry=false){
+function toneSelect(mask,op=0,previous=toneJob.mask,retry=false,exact=false){
 let t=toneJob
 if(mask&&op===2&&!previous){t.path=[];t.stroke=null;toneViews();return}
 if(mask&&op&&previous?.soft)mask.soft=true
 if(mask&&op)for(let i=0;i<mask.length;i++){
 let old=previous?.[i]||0
-mask[i]=op===1?mask[i]||old:op===2?mask[i]?0:old:old&&mask[i]}
+mask[i]=op===1?mask[i]||old:op===2?mask[i]?0:old:old>=128?mask[i]:0}
+if(!exact)mask=autoEdge(mask,t.w,t.h)
 if(!retry){t.past.push(t.mask);t.future=[];if(t.past.length>Math.max(2,Math.min(30,Math.floor(48000000/(t.w*t.h)))))t.past.shift()}
 t.mask=mask?.some(Boolean)?mask:null;t.path=[];t.stroke=null
 $('toneScope').selectedIndex=0
@@ -1157,7 +1182,7 @@ let t=toneJob;if(t.stroke)return
 if(t.path.length&&!redo){t.path.pop();toneViews();return}
 let a=redo?t.future:t.past,b=redo?t.past:t.future
 if(!a.length)return
-t.seed=null;b.push(t.mask);toneSelect(a.pop(),0,null,true)}
+t.seed=null;b.push(t.mask);toneSelect(a.pop(),0,null,true,true)}
 $('tsUndo').onclick=()=>toneHistory(false)
 $('tsRedo').onclick=()=>toneHistory(true)
 $('tsClear').onclick=()=>{toneJob.seed=null;toneSelect(null)}
@@ -1222,7 +1247,7 @@ let ctrl=e.ctrlKey||e.metaKey,k=idx('tsTool'),key=e.code
 if(t.stroke&&key!=='Escape')return
 if(key==='Escape'&&(t.path.length||t.stroke)){t.path=[];t.stroke=null;toneViews()}
 else if(ctrl&&key==='KeyD')$('tsClear').onclick()
-else if(ctrl&&key==='KeyA'){t.seed=null;toneSelect(new Uint8Array(t.w*t.h).fill(255))}
+else if(ctrl&&key==='KeyA'){t.seed=null;toneSelect(new Uint8Array(t.w*t.h).fill(255),0,null,false,true)}
 else if(ctrl&&(key==='KeyZ'||key==='KeyY'))toneHistory(key==='KeyY'||e.shiftKey)
 else if(ctrl||e.altKey||e.isComposing)return
 else if(key==='Enter'&&k===3&&t.path.length)tonePolygon()
