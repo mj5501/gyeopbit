@@ -211,7 +211,7 @@ $('view').selectedIndex=0;$('zoom').selectedIndex=0;reset();if(ref>=0)$('tool').
 if(project){chooseTool(6);$('projectStatus').textContent='작업 열기 완료 · '+B().name+' · 레이어 '+B().layers.length+'개'}else $('projectStatus').textContent=''}
 $('files').onchange=e=>{add([...e.target.files]);e.target.value=''}
 ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();if(batchDlg.open)return addBatch([...e.dataTransfer.files]);add([...e.dataTransfer.files])}
-function reset(){cancelOutline();oldArea=null;unselectPaint();endPick();sample=[];recommendation=null;$('power').value=0;for(let k in cams)cams[k]=fresh();if(!A())return
+function reset(){cancelOutline();resetAreaHistory();unselectPaint();endPick();sample=[];recommendation=null;$('power').value=0;for(let k in cams)cams[k]=fresh();if(!A())return
 syncTabs(idx('tool'));if(idx('tool')>=5)$('tool').onchange();$('saveRef').disabled=false
 for(let id of ['view','swap','mode','tool','local','match','erase','shapeTab','colorTab','areaTab','projectSave','power','apply'])$(id).disabled=!B()
 if(!B()){$('view').selectedIndex=0;$('mode').selectedIndex=0;$('tool').selectedIndex=0;$('tool').onchange();active=A();$('empty').hidden=true;$('stage').hidden=false;draw();return}
@@ -399,8 +399,8 @@ $('save').onclick=()=>{let name=singlePngName(B().name);if(!name)return;out.toBl
 const editing=()=>!!B()&&idx('tool')>0&&!idx('view'),copyPts=p=>mapPoints(p,t=>t.slice())
 function buttons(){
 let b=B();if(!b)return
-$('back').disabled=!b.past?.length;$('forward').disabled=!b.next?.length
-$('history').textContent='이 그림에서 되돌릴 수 있는 작업 '+(b.past?.length||0)+'개 · Ctrl+Z / Ctrl+Y'
+$('back').disabled=!areaPast.length&&!b.past?.length;$('forward').disabled=!areaNext.length&&!b.next?.length
+$('history').textContent='이 그림에서 되돌릴 수 있는 작업 '+(areaPast.length+(b.past?.length||0))+'개 · Ctrl+Z / Ctrl+Y'
 }
 $('stack').onchange=()=>{$('stackHint').textContent=$('stack').checked?'마우스를 떼고 다시 칠할 때마다 효과가 더해져요.':'같은 설정으로 덧칠하면 가장 강하게 칠한 만큼만 적용돼요.'}
 let fullArea=null,selectionMask=null,selectionLine=null
@@ -411,8 +411,24 @@ function selectPaint(i){
 let b=B();if(!b||drag||raw)return
 let layer=b.layers[i??b.sel],mask=layer?.coverage
 if(!mask?.some(Boolean)){alert('이 레이어에 칠한 곳이 없어요. 기존 선택은 그대로 유지됩니다.');return}
-setArea(mask,layer.name)}
-let pathPts=[],hoverPt=null,oldArea=null
+changeArea(mask,layer.name)}
+let pathPts=[],hoverPt=null
+const areaPast=[],areaNext=[]
+function resetAreaHistory(){areaPast.length=areaNext.length=0}
+function changeArea(mask,name){
+let next=mask?.some(Boolean)?mask:null
+if(next===selectionMask||(next&&selectionMask&&next.every((v,i)=>v===selectionMask[i]))){draw();return}
+areaPast.push(selectionMask)
+let c=B().c,limit=Math.max(2,Math.min(50,Math.floor(64000000/(c.width*c.height))))
+if(areaPast.length>limit)areaPast.shift()
+areaNext.length=0
+if(B().next)B().next=[]
+setArea(next,name)}
+function travelArea(reverse){
+let from=reverse?areaNext:areaPast,to=reverse?areaPast:areaNext
+if(!from.length||drag)return
+to.push(selectionMask)
+setArea(from.pop(),reverse?'다시 선택':'이전 선택')}
 let inlineArea=false
 function inlineUI(v){
 inlineArea=v
@@ -449,8 +465,7 @@ cancelOutline()
 if(inlineArea)returnToBrush()
 if(idx('tool')<4)chooseTool(7)
 $('view').selectedIndex=0;$('zoom').selectedIndex=z
-oldArea={mask:selectionMask}
-setArea(new Uint8Array(b.c.width*b.c.height).fill(255),'이미지 전체')
+changeArea(new Uint8Array(b.c.width*b.c.height).fill(255),'이미지 전체')
 }
 $('allImage').onclick=$('allPaint').onclick=selectFullImage
 function setArea(mask,name){
@@ -489,8 +504,7 @@ restoreCombination()
 function mergeArea(mask){
 let op=idx('combine'),prev=selectionMask
 if(prev&&op)for(let i=0;i<mask.length;i++)mask[i]=op===1?mask[i]||prev[i]:op===2?(mask[i]?0:prev[i]):prev[i]&&mask[i]
-oldArea={mask:prev}
-setArea(mask,toolNames[idx('areaType')]);if(inlineArea&&idx('areaType')!==3)returnToBrush()}
+changeArea(mask,toolNames[idx('areaType')]);if(inlineArea&&idx('areaType')!==3)returnToBrush()}
 function outlinePoints(){
 if(idx('areaType')!==0||pathPts.length<2)return pathPts
 let [[x,y],[r,b]]=pathPts;return [[x,y],[r,y],[r,b],[x,b]]}
@@ -547,12 +561,12 @@ $('areaType').onchange=()=>{if(inlineArea)inlineUI(true);cancelOutline();guideAr
 $('tolerance').oninput=()=>$('tolVal').value=$('tolerance').value
 $('finishPoly').onclick=closeOutline
 $('undoArea').onclick=()=>{if(pathPts.length){pathPts.pop();hoverPt=null;draw();return}
-if(oldArea){let mask=oldArea.mask;oldArea={mask:selectionMask};setArea(mask,'이전 선택')}}
-$('clearArea').onclick=()=>{cancelOutline();if(selectionMask)oldArea={mask:selectionMask};unselectPaint();draw()}
+travelArea(false)}
+$('clearArea').onclick=()=>{cancelOutline();changeArea(null,'해제')}
 $('paintArea').onclick=()=>inlineArea?returnToBrush():chooseTool(lastPaint)
 $('cb').ondblclick=()=>{if(selecting()&&idx('areaType')===2)closeOutline()}
 $('selectArea').onclick=()=>selectPaint()
-$('releaseArea').onclick=()=>{if(!drag){unselectPaint();draw()}}
+$('releaseArea').onclick=()=>{if(!drag)changeArea(null,'해제')}
 $('fillArea').onclick=()=>{
 if(!selectionMask||!B()||drag||raw)return
 let b=B(),l=ensureLayers(b),n=idx('tool')
@@ -586,6 +600,7 @@ for(let i=0;i<entries.length;i++)v+=(entries[i][0][j]-data[j])*entries[i][1]
 data[j]=v}
 target.getContext('2d').putImageData(base,x,y)}
 function checkpoint(b){
+resetAreaHistory()
 b.original??=b.c;b.past??=[];b.past.push(state(b));b.next=[]
 let limit=Math.max(2,Math.min(20,Math.floor(140000000/(10*b.c.width*b.c.height))))
 if(b.past.length>limit)b.past.shift()}
@@ -626,13 +641,16 @@ checkpoint(b)
 if(kind>=4){
 let layer=ensureLayers(b)
 b.layers=b.layers.slice();b.layers[b.sel]={...layer,coverage,coat,pic:work}
-}else {b.layers=null;oldArea=null;unselectPaint()}
+}else {b.layers=null;resetAreaHistory();unselectPaint()}
 originalPreview=null;b.c=out;b.s=st;if(points)b.p=points;out=canvas();selectData(b);layerUI();clearPreview()
 }
 function travel(reverse){
 let b=B(),from=reverse?'next':'past',to=reverse?'past':'next'
-if(drag||!b?.[from]?.length)return
-if(b.bottom!==b[from].at(-1).bottom){cancelOutline();oldArea=null;unselectPaint()}b[to].push(state(b));Object.assign(b,b[from].pop());selectData(b);layerUI();clearPreview()
+if(drag||!b)return
+if((reverse?areaNext:areaPast).length)return travelArea(reverse)
+if(!b[from]?.length)return
+resetAreaHistory()
+if(b.bottom!==b[from].at(-1).bottom){cancelOutline();resetAreaHistory();unselectPaint()}b[to].push(state(b));Object.assign(b,b[from].pop());selectData(b);layerUI();clearPreview()
 }
 $('back').onclick=()=>travel(false);$('forward').onclick=()=>travel(true)
 $('apply').onclick=()=>{if(B()&&+$('power').value&&!(idx('mode')===2&&!pairs.length))commit()}
@@ -1113,7 +1131,7 @@ let next={...b,bottom:sizePic(b.bottom,tx),layers:b.layers.map(l=>({...l,pic:siz
 next.c=clonePic(next.bottom);composite(next,next.c);next.s=stats(next.c)
 let mask=movedMask
 checkpoint(b);Object.assign(b,{bottom:next.bottom,layers:next.layers,p:next.p,c:next.c,s:next.s})
-selectData(b);oldArea=null;unselectPaint();cancelOutline();endPick();dlg.close();layerUI();clearPreview();setArea(mask,'크기·위치 변경')
+selectData(b);resetAreaHistory();unselectPaint();cancelOutline();endPick();dlg.close();layerUI();clearPreview();setArea(mask,'크기·위치 변경')
 }catch{alert('크기를 조절하지 못했어요. 그림 크기와 선택 범위를 확인하세요.')}}
 const batchDlg=$('batchDlg')
 let batchRows=[],batchBusy=false
@@ -1494,7 +1512,7 @@ if(f===1)return
 let next={...b,bottom:pairWarp(b.bottom,t,f),layers:b.layers.map(l=>({...l,pic:pairWarp(l.pic,t,f),coverage:pairWarp(l.coverage,t,f,true),coat:null})),p:copyPts(b.p)}
 if(t.upper)next.p=mapPoints(b.p,p=>upperMap(p,t,f));else next.p=mapPoints(b.p,p=>warpPoint(t,f,p));next.c=clonePic(next.bottom);composite(next,next.c);next.s=stats(next.c)
 checkpoint(b);Object.assign(b,{bottom:next.bottom,layers:next.layers,p:next.p,c:next.c,s:next.s})
-selectData(b);oldArea=null;unselectPaint();cancelOutline();endPick();pairDialog.close();layerUI();clearPreview()}
+selectData(b);resetAreaHistory();unselectPaint();cancelOutline();endPick();pairDialog.close();layerUI();clearPreview()}
 function drawGridLines(ctx,x,y,w,h){
 let cross=$('crossMain').checked,grid=$('gridMain').checked
 if(!cross&&!grid)return
