@@ -29,7 +29,13 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <div class=choice id=colorTools hidden><button id=match>두 색 맞추기</button><button id=local>수동 색상</button><button id=erase>지우개 · E</button></div>
 <div id=pairButtons><div class=row><button id=headFit disabled>머리 크기</button><button id=neckFit disabled>목 길이</button><button id=waistFit disabled>허리너비</button><button id=shoulderFit disabled>어깨너비 맞추기</button><button id=eyeFit disabled>눈 간격 맞추기</button></div><small>눈은 4번, 머리·목·어깨는 6번까지 필요해요. 허리너비는 9번과 10번에 화면 왼쪽과 오른쪽 허리띠 끝을 찍으세요.</small></div><div id=shoulderBox style="padding:10px;background:#17191e;border-radius:10px;margin:10px 0"><b>어깨 중앙</b><p>6번까지 찍은 뒤 목 아래 중심점으로 드래그하세요. 양쪽 그림을 따로 조정할 수 있어요.</p><div class=row><button id=autoA>기준 · 자동</button><button id=autoB>비교 · 자동</button></div><small>자동 복원 후 같은 버튼을 다시 누르면 직접 찍은 어깨 중앙으로 돌아가요.</small></div><p id=torsoInfo style="color:#ffcf91">8번은 허리띠 중앙이에요.</p><button id=torsoGo class=hot disabled>상체 길이 맞추기</button><p id=pointHint>눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.</p>
 <div id=quickArea hidden><button id=allPaint style="width:100%;margin-bottom:7px">이미지 전체 선택 · Ctrl+A</button><small>칠할 영역 선택</small><div class=choice><button id=quick0>사각형<kbd>M</kbd></button><button id=quick1>올가미<kbd>L</kbd></button><button id=quick2>다각형<kbd>F</kbd></button><button id=quick3>마법봉<kbd>W</kbd></button></div></div><select hidden id=tool><option>비교 · 기준점 / 색 찍기</option><option>밀기 · 윤곽 이동</option><option>확대 · 볼륨 키우기</option><option>축소 · 볼륨 줄이기</option><option>부분 색상 · 칠하기</option><option>지우개 · 부분 색상만</option><option>두 색 맞추기 · 조절값 추천</option><option>선택</option></select>
-<button id=cancelPick hidden style="width:100%;margin:0 0 10px;color:#ffbfaa;border-color:#d79f8e">↶ 색 다시 찍기 취소 · Esc</button><div id=areaPanel hidden>
+<button id=cancelPick hidden style="width:100%;margin:0 0 10px;color:#ffbfaa;border-color:#d79f8e">↶ 색 다시 찍기 취소 · Esc</button><div id=noisePanel hidden style="margin:10px 0;padding:10px;background:#17191e;border-radius:10px">
+<b>색 얼룩 완화</b>
+<label style="display:block;margin:6px 0"><input type=checkbox id=protectGray> 무채색 보호</label>
+<small>수동 색상과 두 색 맞추기에서 회색에 가까울수록 채도 증가를 줄여요.</small>
+<div>완화 강도 <input id=noiseAmount type=range min=1 max=100 value=60 style="width:45%"> <output id=noiseValue>60%</output></div>
+<button id=reduceNoise disabled style="width:100%;border-color:#64998f">선택 영역 색 얼룩 완화</button>
+<small id=noiseHint>영역을 선택하면 밝기와 윤곽을 유지하며 색 차이를 줄여요. 결과는 새 레이어에 담아요.</small></div><div id=areaPanel hidden>
 <h3>영역 선택</h3><button id=allImage class=hot style="width:100%;margin-bottom:10px">이미지 전체 선택 · Ctrl+A</button>
 <select id=areaType style="width:100%"><option>사각형</option><option>자유 올가미</option><option>다각형 올가미</option><option>마법봉</option></select>
 <p>방식　<select id=combine autocomplete=off><option>새로 선택</option><option>선택에 추가</option><option>선택에서 빼기</option><option>겹치는 부분만</option></select><br><small id=combineHint role=status></small></p>
@@ -429,6 +435,8 @@ $('save').onclick=()=>{let name=singlePngName(B().name);if(!name)return;return s
 const editing=()=>!!B()&&idx('tool')>0&&!idx('view'),copyPts=p=>mapPoints(p,t=>t.slice())
 function buttons(){
 let b=B();if(!b)return
+$('noisePanel').hidden=idx('tool')<4
+$('reduceNoise').disabled=!selectionMask||!!pathPts.length||raw
 $('quickFill').disabled=$('fillArea').disabled=!selectionMask||!!pathPts.length||raw
 $('quickFill').textContent='선택 영역 채우기 · B ('+(lastPaint===6?'두 색 맞추기':'수동 색상')+')'
 $('eraseSelected').disabled=$('eraseSelectedPaint').disabled=!selectionMask||!!pathPts.length||raw
@@ -650,6 +658,50 @@ let d=drag;drag=null
 if(d.changed){commit(d.points,d.n,d.coat,d.coverage,d.work);$('projectStatus').textContent=l.name+' · 선택 영역에 보정을 적용했어요.'}
 else{update();$('projectStatus').textContent=$('layerInfo').textContent='변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
 
+$('protectGray').onchange=()=>{if(idx('tool')===6)showColors()}
+$('noiseAmount').oninput=()=>$('noiseValue').value=$('noiseAmount').value+'%'
+function smoothChroma(src,dst,w,h,mask,strength){
+let coverage=new Uint8Array(w*h),count=0
+// Sample similar neighbors at three distances, rejecting edges and transparent pixels.
+const offsets=[]
+for(let r of [1,3,6])for(let y of [-r,0,r])for(let x of [-r,0,r])if(x||y)offsets.push([x,y,r===1?1:r===3?.8:.55])
+for(let m=0;m<mask.length;m++){
+let i=m*4
+if(!mask[m]||!src[i+3])continue
+let x=m%w,y=(m/w)|0,sum=1,dr=0,dg=0,db=0
+for(let k=0;k<offsets.length;k++){
+let [dx,dy,weight]=offsets[k]
+if(x+dx<0||x+dx>=w||y+dy<0||y+dy>=h)continue
+let n=m+dy*w+dx,j=n*4
+if(!mask[n]||!src[j+3])continue
+let r=src[j]-src[i],g=src[j+1]-src[i+1],b=src[j+2]-src[i+2]
+let dyLum=.299*r+.587*g+.114*b
+let diff=dyLum*dyLum/144+(r*r+g*g+b*b)/1600
+if(diff>=1)continue
+weight*=(1-diff)**2*src[j+3]/255
+sum+=weight;dr+=weight*r;dg+=weight*g;db+=weight*b}
+let light=.299*dr+.587*dg+.114*db,f=strength/sum
+let a=Math.round((dr-light)*f),c=Math.round((db-light)*f),b=Math.round(-(.299*a+.114*c)/.587)
+if(!a&&!b&&!c)continue
+if([a,b,c].some((v,k)=>dst[i+k]+v<0||dst[i+k]+v>255||src[i+k]+v<0||src[i+k]+v>255))continue
+dst[i]+=a;dst[i+1]+=b;dst[i+2]+=c;coverage[m]=255;count++}
+return count?coverage:null}
+$('reduceNoise').onclick=()=>{
+let b=B(),hint=$('noiseHint')
+if(!b||!selectionMask||drag||raw||pathPts.length)return
+if(+$('power').value){hint.textContent='전체 색감 미리보기를 먼저 적용하거나 강도를 0으로 돌려 주세요.';return}
+ensureLayers(b)
+let w=b.c.width,h=b.c.height,pic=clonePic(b.bottom),ctx=pic.getContext('2d'),patch=ctx.getImageData(0,0,w,h)
+let src=b.c.getContext('2d').getImageData(0,0,w,h).data
+let coverage=smoothChroma(src,patch.data,w,h,selectionMask,+$('noiseAmount').value/100)
+if(!coverage){hint.textContent='선택 안에서 완화할 색 차이를 찾지 못했어요.';return}
+ctx.putImageData(patch,0,0)
+let layers=b.layers.concat({...blankLayer('색 얼룩 완화'),pic,coverage}),c=clonePic(b.bottom)
+composite({...b,layers},c)
+let s=stats(c)
+checkpoint(b);Object.assign(b,{layers,c,s,sel:layers.length-1})
+selectData(b);layerUI();update()
+hint.textContent='새 레이어에 적용했어요. Q로 표시를 끄고 레이어 불투명도로 효과를 조절하세요.'}
 function blankLayer(name){return {name,visible:true,alpha:100}}
 function ensureLayers(b){
 if(!b.layers){b.layers=[blankLayer('레이어 1')];b.sel=0;b.bottom=b.c}
@@ -861,7 +913,9 @@ if(displayed&&displayed===B().coverage&&!originalPreview)displayed=drag.coverage
 let prev=B().coat
 if(n===5&&prev)drag.coat={...prev,mask:prev.mask.slice()}
 if(n!==5&&!$('stack').checked){
-let key=JSON.stringify([n,...(n===6?settings():['hue','sat','light','warm'].map(id=>+$(id).value))])
+let params=n===6?settings():['hue','sat','light','warm'].map(id=>+$(id).value)
+if(n===4&&$('protectGray').checked)params.push(true)
+let key=JSON.stringify([n,...params])
 if(!originalPreview&&prev?.key===key){
 drag.coat={...prev,mask:prev.mask.slice()}
 drag.base=prev.source.getContext('2d').getImageData(0,0,w,h).data
@@ -896,7 +950,7 @@ ctx.putImageData(patch,x0,y0)
 d.points=mapPoints(d.o.p,([x,y])=>{let a=x,b=y;for(let i=0;i<12;i++){let u=a-cx,v=b-cy,q=Math.max(0,1-(u*u+v*v)/(r*r))**2;a=x+q*(n===1?dx:gain*u);b=y+q*(n===1?dy:gain*v)}return [a,b]})
 draw()}
 function tint(d,t){
-let config=d.n===6?settings():null
+let config=d.n===6?settings():null,protect=$('protectGray').checked
 let {last:[x,y],r,ctx,f}=d,dx=t[0]-x,dy=t[1]-y,len=dx*dx+dy*dy
 if(d.changed&&!len)return
 let x0=Math.max(0,Math.floor(Math.min(x,t[0])-r)),y0=Math.max(0,Math.floor(Math.min(y,t[1])-r)),w=Math.min(out.width,Math.ceil(Math.max(x,t[0])+r))-x0,h=Math.min(out.height,Math.ceil(Math.max(y,t[1])+r))-y0
@@ -915,7 +969,7 @@ let prior=d.o.coverage?.[m]||0
 if(d.n===5)d.coverage[m]=Math.round(prior*(1-a))
 else d.coverage[m]=Math.max(d.coverage[m],opacity)
 if(d.n===5&&d.coat)d.coat.mask[m]=Math.round(d.coat.mask[m]*(1-a))
-let R=d.base[4*m],G=d.base[4*m+1],B=d.base[4*m+2],Y=.299*R+.587*G+.114*B,U=R-Y,V=B-Y,red=U*C-V*S,blue=U*S+V*C
+let R=d.base[4*m],G=d.base[4*m+1],B=d.base[4*m+2],Y=.299*R+.587*G+.114*B,U=R-Y,V=B-Y,guard=protect&&sat>1?1-(1-1/sat)*(1-grayGain(R,G,B)):1,red=(U*C-V*S)*guard,blue=(U*S+V*C)*guard
 if(d.n===6){
 let col=adjust(R,G,B,a,config)
 for(let k=0;k<3;k++)buf[p+k]=col[k]
@@ -941,8 +995,14 @@ r=4.0767416621*l-3.3077115913*m+.2309699292*s;g=-1.2684380046*l+2.6097574011*m-.
 if(Math.min(r,g,b)>=-1e-6&&Math.max(r,g,b)<=1.000001){if(i===0)break;lo=k}else hi=k
 k=(lo+hi)/2}
 return [encode(r),encode(g),encode(b)]}
-function settings(){return [+$('angle').value*Math.PI/180,+$('chroma').value/100,$('keepL').checked?0:+$('lift').value/100]}
-function adjust(r,g,b,t,[angle,gain,lift]){
+function settings(){let params=[+$('angle').value*Math.PI/180,+$('chroma').value/100,$('keepL').checked?0:+$('lift').value/100]
+if($('protectGray').checked)params.push(true)
+return params}
+function grayGain(r,g,b){
+let x=Math.min(1,(Math.max(r,g,b)-Math.min(r,g,b))/48)
+return x*x*(3-2*x)}
+function adjust(r,g,b,t,[angle,gain,lift,protect]){
+if(protect&&gain>0)gain*=grayGain(r,g,b)
 let [L,A,B]=lab(r,g,b),c=Math.cos(angle*t)*(1+t*gain),s=Math.sin(angle*t)*(1+t*gain)
 return renderColor(Math.max(0,Math.min(1,L+t*lift)),c*A-s*B,s*A+c*B)}
 let recommendation
