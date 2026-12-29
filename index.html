@@ -33,13 +33,13 @@ body.preview #ring,body.preview #sizeTag{display:none}
 <div id=wandOptions hidden>색 허용치 <input id=tolerance type=range min=0 max=150 value=25><output id=tolVal>25</output><p><input type=checkbox checked id=linked> 인접한 색만 선택</p></div>
 <p id=areaNote></p><div id=polyOptions hidden><button id=finishPoly>다각형 닫기 · Enter</button></div>
 <button id=sizeStart class=hot>선택 영역 크기·위치 조절 · T</button><p id=areaState style="color:#ffcf71"></p>
-<div class=row><button id=undoArea>선택 되돌리기</button><button id=clearArea>선택 해제 · Ctrl+D</button></div><p><button class=hot id=paintArea>색상 보정으로 이동 →</button></p>
+<div class=row><button id=undoArea>선택 되돌리기</button><button id=clearArea>선택 해제 · Ctrl+D</button></div><button id=deleteArea disabled style="width:100%;color:#ffb6a7">선택 부분 투명하게 삭제 · Delete</button><p><button class=hot id=paintArea>색상 보정으로 이동 →</button></p>
 <small>선택한 곳 안에서만 색을 칠하거나 지울 수 있어요. 한 번에 칠하려면 색상 레이어 아래의 ‘현재 색상 설정으로 선택 영역 칠하기’를 누르세요.</small></div>
 <div id=brush hidden><div id=recommend hidden><b>추천 조절값</b><div id=values></div><small id=recNote></small></div><p id=help></p>
 <div id=layers hidden><div class=row><b style="margin-right:auto">색상 레이어</b><button onclick="layerAction('add')">＋ 추가</button><button onclick="layerAction('rename')">이름</button><button onclick="layerAction('remove')">삭제</button></div><div id=layerList></div>
 <div class=row style="margin-bottom:6px"><button id=selectArea title="Ctrl + 레이어 이름 클릭">칠한 영역 선택</button><button id=releaseArea disabled>해제 · Ctrl+D</button></div>
 <small id=selectionStatus hidden style="display:block;color:#ffda80;overflow-wrap:anywhere"></small>
-<button id=fillArea disabled style="width:100%;margin:6px 0;border-color:#64998f">현재 색상 설정으로 선택 영역 칠하기</button>
+<button id=deletePaint disabled style="width:100%;color:#ffb6a7">선택 부분 투명하게 삭제 · Delete</button><button id=fillArea disabled style="width:100%;margin:6px 0;border-color:#64998f">현재 색상 설정으로 선택 영역 칠하기</button>
 <small style="display:block;margin-bottom:8px">선택 후 다른 레이어에도 칠할 수 있어요.</small>
 불투명도 <input id=opacityL type=range value=100><output id=percentL>100%</output><small id=layerInfo></small></div>
 <div id=layerOpt hidden style="background:#17191e;padding:12px;border-radius:10px;margin-bottom:12px"><label style="border:none;background:none;padding:0"><input type=checkbox id=stack style="width:auto"> 덧칠 효과 누적</label><br><small id=stackHint>같은 설정으로 덧칠하면 가장 강하게 칠한 만큼만 적용돼요.</small></div>
@@ -60,7 +60,7 @@ body.preview #ring,body.preview #sizeTag{display:none}
 <p>기준 → 비교 적용본 순서입니다. 비율은 머리 높이를 100으로 봅니다. 고개 각도, 원근, 표정이 다르면 수치가 달라져요.</p><hr><h3>수정 힌트</h3><div id=tips>기준점을 찍으면 차이가 큰 항목부터 보여 드려요.</div></aside></main>
 <div id=originalFlag hidden>비교 그림 · 보정 전 원본</div>
 <details id=keys><summary>⌨ 단축키</summary>
-<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>마법봉 <kbd>W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
+<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>마법봉 <kbd>W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 부분 투명하게 삭제 <kbd>Delete</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
 <div id=ring hidden></div><span id=sizeTag></span><dialog id=resizeDlg>
 <div class=row><strong>선택 영역 크기·위치 조절</strong><button style="margin-left:auto" id=cancelSize>취소 · Esc</button><button class=hot id=applySize>적용</button></div>
 <div id=sizeGrid><div id=compareSize><div id=sizeNames><span id=refCaption></span><span id=editCaption></span></div>
@@ -110,7 +110,7 @@ for(let i=0;i<d.length;i+=4){if(d[i+3]<80)continue
 let t=b[Math.min(4,Math.floor(lum(d,i)/51.2))];t[3]++;n++
 for(let k=0;k<3;k++){let v=d[i+k];s[k]+=v;q[k]+=v*v;t[k]+=v}
 if(i%(4*w)&&d[i-1]>80){edge+=Math.abs(lum(d,i)-lum(d,i-4));e++}}
-if(!n)throw Error()
+if(!n)n=1 // 전체 삭제로 투명한 캔버스도 저장·복원 가능
 let m=s.map(v=>v/n);return {m,sd:q.map((v,k)=>Math.sqrt(Math.max(0,v/n-m[k]**2))),b:b.map(t=>t[3]?t.slice(0,3).map(v=>v/t[3]):null),edge:edge/(e||1)}}
 
 function pack(o){
@@ -426,6 +426,7 @@ $('save').onclick=()=>{let name=singlePngName(B().name);if(!name)return;return s
 const editing=()=>!!B()&&idx('tool')>0&&!idx('view'),copyPts=p=>mapPoints(p,t=>t.slice())
 function buttons(){
 let b=B();if(!b)return
+$('deleteArea').disabled=$('deletePaint').disabled=!selectionMask||!!pathPts.length||raw
 $('back').disabled=!areaPast.length&&!b.past?.length;$('forward').disabled=!areaNext.length&&!b.next?.length
 $('history').textContent='이 그림에서 되돌릴 수 있는 작업 '+(areaPast.length+(b.past?.length||0))+'개 · Ctrl+Z / Ctrl+Y'
 }
@@ -602,6 +603,35 @@ $('paintArea').onclick=()=>inlineArea?returnToBrush():chooseTool(lastPaint)
 $('cb').ondblclick=()=>{if(selecting()&&idx('areaType')===2)closeOutline()}
 $('selectArea').onclick=()=>selectPaint()
 $('releaseArea').onclick=$('clearArea').onclick
+function deleteSelection(){
+let b=B(),mask=selectionMask
+if(!b||!mask||drag||raw||pathPts.length)return
+ensureLayers(b)
+let {width:w,height:h}=b.bottom
+if(mask.length!==w*h)return
+function cut(pic){
+if(!pic)return pic
+let pixels=pic.getContext('2d').getImageData(0,0,w,h),d=pixels.data,changed=false
+for(let i=0;i<mask.length;i++)if(mask[i]&&d[i*4+3]){
+changed=true;d.fill(0,i*4,i*4+4)}
+if(!changed)return pic
+let next=canvas();next.width=w;next.height=h
+next.getContext('2d').putImageData(pixels,0,0)
+return next}
+function cutMask(data){
+if(!data)return data
+let next=data.slice()
+for(let i=0;i<next.length;i++)if(mask[i])next[i]=0
+return next}
+let bottom=cut(b.bottom)
+if(bottom===b.bottom)return
+let layers=b.layers.map(l=>({...l,pic:cut(l.pic),coverage:cutMask(l.coverage),
+coat:l.coat?{...l.coat,source:cut(l.coat.source),mask:cutMask(l.coat.mask)}:null}))
+let c=b.c===b.bottom?bottom:cut(b.c),s=stats(c)
+checkpoint(b)
+Object.assign(b,{bottom,layers,c,s})
+selectData(b);layerUI();update()}
+$('deleteArea').onclick=$('deletePaint').onclick=deleteSelection
 $('fillArea').onclick=()=>{
 if(!selectionMask||!B()||drag||raw)return
 let b=B(),l=ensureLayers(b),n=idx('tool')
@@ -750,6 +780,8 @@ if((selectionMask||selecting())&&(e.ctrlKey||e.metaKey)&&!e.altKey&&(e.code==='K
 if(e.isComposing||e.target?.isContentEditable||['text','search','password'].includes(e.target?.type))return
 if(B()&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
 let code=e.code||('Key'+String(e.key).toUpperCase())
+if((e.key==='Delete'||e.code==='Delete')&&selectionMask&&e.target?.tagName!=='TEXTAREA'&&e.target?.type!=='number'){
+e.preventDefault();if(!e.repeat)deleteSelection();return}
 if(['KeyM','KeyL','KeyF','KeyW'].includes(code)){
 e.preventDefault();if(!e.repeat)startArea(code==='KeyM'?0:code==='KeyW'?3:(code==='KeyF'||e.shiftKey)?2:1);return}
 if(e.code==='Space'||e.key===' '){e.preventDefault();if(!drag&&!e.repeat){spaceHeld=true;syncPreview()}return}
