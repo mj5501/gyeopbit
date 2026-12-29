@@ -46,7 +46,7 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <button id=eraseSelectedPaint disabled style="width:100%;color:#ffbcaa">선택 안의 보정 지우기 (Del)</button><small style="display:block;margin-bottom:8px">선택 후 다른 레이어에도 칠할 수 있어요.</small>
 불투명도 <input id=opacityL type=range value=100><output id=percentL>100%</output><small id=layerInfo></small></div>
 <div id=layerOpt hidden style="background:#17191e;padding:12px;border-radius:10px;margin-bottom:12px"><label style="border:none;background:none;padding:0"><input type=checkbox id=stack style="width:auto"> 덧칠 효과 누적</label><br><small id=stackHint>같은 설정으로 덧칠하면 가장 강하게 칠한 만큼만 적용돼요.</small></div>
-<div id=edgeBox hidden><b>브러시 끝</b><div class=choice style="margin-top:6px"><button id=hardTip class=selected>선명한 끝</button><button id=softTip>부드러운 끝</button></div><small id=tipInfo>원 끝까지 같은 강도로 칠해요. 넓은 면에 좋아요.</small></div><div>반경 <input id=radius type=range min=5 max=450 value=95> <output id=rad>95 px</output></div>
+<div id=edgeBox hidden><b>브러시 끝</b><div class=choice style="margin-top:6px"><button id=hardTip class=selected>선명한 끝</button><button id=softTip>부드러운 끝</button></div><small id=tipInfo>원 끝까지 같은 강도로 칠해요. 넓은 면에 좋아요.</small></div><div>반경 <input id=radius type=range min=1 max=450 value=95> <output id=rad>95 px</output></div>
 <div>강도 <input id=amount type=range min=1 max=100 value=40> <output id=amt>40%</output></div>
 <div id=samples hidden style="padding:12px;margin:12px 0;background:#17191e;border-radius:10px"><div id=swatches></div><p id=advice></p><div id=adjustments hidden>
 <div>색상 <input type=range id=angle min=-180 max=180 value=0><output id=angleV></output></div>
@@ -824,7 +824,9 @@ let smaller=e.key==='['||e.code==='BracketLeft'
 if(!smaller&&e.key!==']'&&e.code!=='BracketRight')return
 e.preventDefault()
 let slider=$('radius')
-slider.value=Math.min(450,Math.max(5,Math.round(+slider.value*(smaller?.8:1.25))))
+let current=+slider.value
+let next=Math.round(current*(smaller?.8:1.25))
+slider.value=Math.min(450,Math.max(1,smaller?Math.min(current-1,next):Math.max(current+1,next)))
 slider.oninput();refreshRing()}
 function refreshRing(){
 $('ring').className=softEdge&&idx('tool')>=4?'soft':''
