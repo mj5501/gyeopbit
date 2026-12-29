@@ -36,13 +36,13 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <div id=wandOptions hidden>색 허용치 <input id=tolerance type=range min=0 max=150 value=25><output id=tolVal>25</output><p><input type=checkbox checked id=linked> 인접한 색만 선택</p></div>
 <p id=areaNote></p><div id=polyOptions hidden><button id=finishPoly>다각형 닫기 · Enter</button></div>
 <button id=sizeStart class=hot>선택 영역 크기·위치 조절 · T</button><p id=areaState style="color:#ffcf71"></p>
-<div class=row><button id=undoArea>선택 되돌리기</button><button id=clearArea>선택 해제 · Ctrl+D</button></div><button id=eraseSelected disabled style="width:100%;color:#ffbcaa">현재 레이어 · 선택 안의 보정 지우기 (Del)</button><p><button class=hot id=paintArea>색상 보정으로 이동 →</button></p>
-<small>선택한 곳 안에서만 색을 칠하거나 지울 수 있어요. 한 번에 칠하려면 색상 레이어 아래의 ‘현재 색상 설정으로 선택 영역 칠하기’를 누르세요.</small></div>
+<div class=row><button id=undoArea>선택 되돌리기</button><button id=clearArea>선택 해제 · Ctrl+D</button></div><button id=quickFill class=hot disabled style="width:100%;margin:6px 0">선택 영역 채우기 · B</button><button id=eraseSelected disabled style="width:100%;color:#ffbcaa">현재 레이어 · 선택 안의 보정 지우기 (Del)</button><p><button class=hot id=paintArea>색상 보정으로 이동 →</button></p>
+<small>채우기는 현재 레이어에 마지막으로 사용한 색상 보정 설정을 적용해요. 투명한 곳은 그대로 남아요.</small></div>
 <div id=brush hidden><div id=recommend hidden><b>추천 조절값</b><div id=values></div><small id=recNote></small></div><p id=help></p>
 <div id=layers hidden><div class=row><b style="margin-right:auto">색상 레이어</b><button onclick="layerAction('add')">＋ 추가</button><button onclick="layerAction('rename')">이름</button><button onclick="layerAction('remove')">삭제</button></div><div id=layerList></div>
 <div class=row style="margin-bottom:6px"><button id=selectArea title="Ctrl + 레이어 이름 클릭">칠한 영역 선택</button><button id=releaseArea disabled>해제 · Ctrl+D</button></div>
 <small id=selectionStatus hidden style="display:block;color:#ffda80;overflow-wrap:anywhere"></small>
-<button id=fillArea disabled style="width:100%;margin:6px 0;border-color:#64998f">현재 색상 설정으로 선택 영역 칠하기</button>
+<button id=fillArea class=hot disabled style="width:100%;margin:6px 0">선택 영역 채우기 · B</button>
 <button id=eraseSelectedPaint disabled style="width:100%;color:#ffbcaa">선택 안의 보정 지우기 (Del)</button><small style="display:block;margin-bottom:8px">선택 후 다른 레이어에도 칠할 수 있어요.</small>
 불투명도 <input id=opacityL type=range value=100><output id=percentL>100%</output><small id=layerInfo></small></div>
 <div id=layerOpt hidden style="background:#17191e;padding:12px;border-radius:10px;margin-bottom:12px"><label style="border:none;background:none;padding:0"><input type=checkbox id=stack style="width:auto"> 덧칠 효과 누적</label><br><small id=stackHint>같은 설정으로 덧칠하면 가장 강하게 칠한 만큼만 적용돼요.</small></div>
@@ -63,7 +63,7 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <p>기준 → 비교 적용본 순서입니다. 비율은 머리 높이를 100으로 봅니다. 고개 각도, 원근, 표정이 다르면 수치가 달라져요.</p><hr><h3>수정 힌트</h3><div id=tips>기준점을 찍으면 차이가 큰 항목부터 보여 드려요.</div></aside></main>
 <div id=originalFlag hidden>비교 그림 · 보정 전 원본</div>
 <details id=keys><summary>⌨ 단축키</summary>
-<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>마법봉 <kbd>W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 안의 현재 레이어 보정 지우기 <kbd>Delete</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
+<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>마법봉 <kbd>W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 영역 채우기 <kbd>B</kbd></div><div>선택 안의 현재 레이어 보정 지우기 <kbd>Delete</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
 <div id=ring hidden></div><span id=sizeTag></span><dialog id=resizeDlg>
 <div class=row><strong>선택 영역 크기·위치 조절</strong><button style="margin-left:auto" id=cancelSize>취소 · Esc</button><button class=hot id=applySize>적용</button></div>
 <div id=sizeGrid><div id=compareSize><div id=sizeNames><span id=refCaption></span><span id=editCaption></span></div>
@@ -429,6 +429,8 @@ $('save').onclick=()=>{let name=singlePngName(B().name);if(!name)return;return s
 const editing=()=>!!B()&&idx('tool')>0&&!idx('view'),copyPts=p=>mapPoints(p,t=>t.slice())
 function buttons(){
 let b=B();if(!b)return
+$('quickFill').disabled=$('fillArea').disabled=!selectionMask||!!pathPts.length||raw
+$('quickFill').textContent='선택 영역 채우기 · B ('+(lastPaint===6?'두 색 맞추기':'수동 색상')+')'
 $('eraseSelected').disabled=$('eraseSelectedPaint').disabled=!selectionMask||!!pathPts.length||raw
 $('back').disabled=!areaPast.length&&!b.past?.length;$('forward').disabled=!areaNext.length&&!b.next?.length
 $('history').textContent='이 그림에서 되돌릴 수 있는 작업 '+(areaPast.length+(b.past?.length||0))+'개 · Ctrl+Z / Ctrl+Y'
@@ -636,17 +638,17 @@ Object.assign(b,{layers,c,s})
 selectData(b);layerUI();update()
 status.textContent=l.name+' · 선택한 부분의 보정만 지웠어요. Ctrl+Z로 복구할 수 있어요.'}
 $('eraseSelected').onclick=$('eraseSelectedPaint').onclick=eraseSelectedPaint
-$('fillArea').onclick=()=>{
-if(!selectionMask||!B()||drag||raw)return
-let b=B(),l=ensureLayers(b),n=idx('tool')
+$('quickFill').onclick=$('fillArea').onclick=()=>{
+if(!selectionMask||!B()||drag||raw||pathPts.length)return
+let b=B(),l=ensureLayers(b),n=lastPaint
 if(n!==4&&n!==6)return alert('수동 색상이나 두 색 맞추기를 선택해 주세요.')
 if(n===6&&sample.length<2)return alert('먼저 두 그림에서 색을 찍어 주세요.')
 if(!l.visible||!l.alpha)return alert('칠할 레이어를 표시하고 불투명도를 높여 주세요.')
 if(+$('power').value)return alert('전체 색감 미리보기를 적용하거나 강도를 0으로 돌려 주세요.')
-startEdit(null,null,[0,0],true)
+startEdit(null,null,[0,0],true,n)
 let d=drag;drag=null
-if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work)
-else{update();$('layerInfo').textContent='변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
+if(d.changed){commit(d.points,d.n,d.coat,d.coverage,d.work);$('projectStatus').textContent=l.name+' · 선택 영역에 보정을 적용했어요.'}
+else{update();$('projectStatus').textContent=$('layerInfo').textContent='변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
 
 function blankLayer(name){return {name,visible:true,alpha:100}}
 function ensureLayers(b){
@@ -786,6 +788,8 @@ if(B()&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
 let code=e.code||('Key'+String(e.key).toUpperCase())
 if((e.key==='Delete'||code==='Delete')&&(selectionMask||selecting())&&e.target?.type!=='number'&&e.target?.tagName!=='TEXTAREA'){
 e.preventDefault();if(!drag&&!e.repeat)eraseSelectedPaint();return}
+if(code==='KeyB'&&selectionMask&&idx('tool')>=4&&e.target?.tagName!=='TEXTAREA'){
+e.preventDefault();if(!e.repeat)$('quickFill').onclick();return}
 if(['KeyM','KeyL','KeyF','KeyW'].includes(code)){
 e.preventDefault();if(!e.repeat)startArea(code==='KeyM'?0:code==='KeyW'?3:(code==='KeyF'||e.shiftKey)?2:1);return}
 if(e.code==='Space'||e.key===' '){e.preventDefault();if(!drag&&!e.repeat){spaceHeld=true;syncPreview()}return}
@@ -843,10 +847,10 @@ $('radius').addEventListener('input',refreshRing)
 $('cb').onpointerleave=()=> $('ring').hidden=true
 window.addEventListener('scroll',()=>$('ring').hidden=true)
 
-function startEdit(e,c,t,fill=false){
-let n=idx('tool'),r=+$('radius').value,w=out.width,h=out.height,ctx=out.getContext('2d')
+function startEdit(e,c,t,fill=false,n=idx('tool')){
+let r=+$('radius').value,w=out.width,h=out.height,ctx=out.getContext('2d')
 let left=Math.max(0,Math.floor(t[0]-2*r)),top=Math.max(0,Math.floor(t[1]-2*r)),width=Math.min(w-left,4*r+2),height=Math.min(h-top,4*r+2)
-drag={edit:true,fill,soft:softEdge,id:e?.pointerId,c,o:B(),n,r,t,last:t,f:$('amount').value/100,ctx,left,top,width,height,src:n>=4?null:ctx.getImageData(left,top,width,height).data}
+drag={edit:true,fill,soft:softEdge,id:e?.pointerId,c,o:B(),n,r,t,last:t,f:(fill&&paintPower!=null?paintPower:$('amount').value)/100,ctx,left,top,width,height,src:n>=4?null:ctx.getImageData(left,top,width,height).data}
 originalPreview=n>=4&&+$('power').value?ctx.getImageData(0,0,w,h):null
 if(n>=4){
 let b=B(),layer=ensureLayers(b)
