@@ -24,7 +24,7 @@ body.preview #ring,body.preview #sizeTag{display:none}
 <aside><div class="choice major"><button id=pointMode class=selected>기준점</button><button id=shapeTab disabled>형태 수정</button><button id=areaTab disabled>선택</button><button id=colorTab disabled>색상 보정</button></div>
 <div class=choice id=shapeTools hidden><button id=push>밀기</button><button id=grow>확대</button><button id=shrink>축소</button></div><div id=shapeGuide hidden style="margin:8px 0 14px"><label style="display:block"><input type=checkbox id=shapeDots checked> 기준점 보이기 · G</label><small id=dotNote></small></div>
 <div class=choice id=colorTools hidden><button id=match>두 색 맞추기</button><button id=local>수동 색상</button><button id=erase>지우개 · E</button></div>
-<div id=pairButtons><div class=row><button id=headFit disabled>머리 크기</button><button id=neckFit disabled>목 길이</button><button id=waistFit disabled>허리너비</button><button id=shoulderFit disabled>어깨너비 맞추기</button><button id=eyeFit disabled>눈 간격 맞추기</button></div><small>눈은 4번, 머리·목·어깨는 6번까지 필요해요. 허리너비는 9번과 10번에 화면 왼쪽과 오른쪽 허리띠 끝을 찍으세요.</small></div><div id=shoulderBox style="padding:10px;background:#17191e;border-radius:10px;margin:10px 0"><b>어깨 중앙</b><p>6번까지 찍은 뒤 목 아래 중심점으로 드래그하세요. 양쪽 그림을 따로 조정할 수 있어요.</p><div class=row><button id=autoA>기준 · 자동</button><button id=autoB>비교 · 자동</button></div><small>버튼을 누르면 해당 그림의 자동 중점으로 돌아가요.</small></div><p id=torsoInfo style="color:#ffcf91">8번은 허리띠 중앙이에요.</p><button id=torsoGo class=hot disabled>상체 길이 맞추기</button><p id=pointHint>눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.</p>
+<div id=pairButtons><div class=row><button id=headFit disabled>머리 크기</button><button id=neckFit disabled>목 길이</button><button id=waistFit disabled>허리너비</button><button id=shoulderFit disabled>어깨너비 맞추기</button><button id=eyeFit disabled>눈 간격 맞추기</button></div><small>눈은 4번, 머리·목·어깨는 6번까지 필요해요. 허리너비는 9번과 10번에 화면 왼쪽과 오른쪽 허리띠 끝을 찍으세요.</small></div><div id=shoulderBox style="padding:10px;background:#17191e;border-radius:10px;margin:10px 0"><b>어깨 중앙</b><p>6번까지 찍은 뒤 목 아래 중심점으로 드래그하세요. 양쪽 그림을 따로 조정할 수 있어요.</p><div class=row><button id=autoA>기준 · 자동</button><button id=autoB>비교 · 자동</button></div><small>자동 복원 후 같은 버튼을 다시 누르면 직접 찍은 어깨 중앙으로 돌아가요.</small></div><p id=torsoInfo style="color:#ffcf91">8번은 허리띠 중앙이에요.</p><button id=torsoGo class=hot disabled>상체 길이 맞추기</button><p id=pointHint>눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.</p>
 <div id=quickArea hidden><button id=allPaint style="width:100%;margin-bottom:7px">이미지 전체 선택 · Ctrl+A</button><small>칠할 영역 선택</small><div class=choice><button id=quick0>사각형<kbd>M</kbd></button><button id=quick1>올가미<kbd>L</kbd></button><button id=quick2>다각형<kbd>Shift+L</kbd></button><button id=quick3>마법봉<kbd>W</kbd></button></div></div><select hidden id=tool><option>비교 · 기준점 / 색 찍기</option><option>밀기 · 윤곽 이동</option><option>확대 · 볼륨 키우기</option><option>축소 · 볼륨 줄이기</option><option>부분 색상 · 칠하기</option><option>지우개 · 부분 색상만</option><option>두 색 맞추기 · 조절값 추천</option><option>선택</option></select>
 <button id=cancelPick hidden style="width:100%;margin:0 0 10px;color:#ffbfaa;border-color:#d79f8e">↶ 색 다시 찍기 취소 · Esc</button><div id=areaPanel hidden>
 <h3>영역 선택</h3><button id=allImage class=hot style="width:100%;margin-bottom:10px">이미지 전체 선택 · Ctrl+A</button>
@@ -356,7 +356,7 @@ if(idx('mode')===2){let d=o.c.getContext('2d').getImageData(...t,1,1).data;if(!d
 
 if(o.p.length<10){$('dots').checked=true;o.p.push(t)}draw()}}
 $('mark').onclick=()=>{if(!active)return;if(confirm((active===A()?'기준':'비교')+' 그림의 점을 지울까요?')){active.p=[];$('view').selectedIndex=0;$('zoom').selectedIndex=0;$('dots').checked=true;draw()}}
-$('undo').onclick=()=>{active?.p.pop();if(active&&active.p.length<6)delete active.p.shoulder;draw()}
+$('undo').onclick=()=>{active?.p.pop();if(active&&active.p.length<6){delete active.p.shoulder;manualCenters.delete(active.p)};draw()}
 $('swap').onclick=()=>{if(B()){let i=idx('aa');$('aa').selectedIndex=idx('bb');$('bb').selectedIndex=i;reset()}}
 for(let id of ['aa','bb'])$(id).onchange=()=>{if(A()===B())$(id==='aa'?'bb':'aa').selectedIndex=(idx(id)+1)%items.length;reset()}
 $('drop').onclick=()=>{pending=null;pairs=[];update()}
@@ -1244,12 +1244,24 @@ return mask}
 function torsoDelta(n){return Math.abs(n)<.51?'목표에 도달했어요':Math.round(Math.abs(n))+'px '+(n>0?'늘리기':'줄이기')}
 function shoulderCenter(p){return p.shoulder||mean(p[4],p[5])}
 function mapPoints(p,fn){let next=p.map(fn);if(p.shoulder)next.shoulder=fn(p.shoulder);return next}
-for(let [id,get] of [['autoA',A],['autoB',B]])$(id).onclick=()=>{let o=get();if(o){delete o.p.shoulder;draw()}}
+const manualCenters=new WeakMap()
+for(let [id,get] of [['autoA',A],['autoB',B]])$(id).onclick=()=>{
+let p=get()?.p
+if(!p||p.length<6)return
+if(p.shoulder){
+manualCenters.set(p,p.shoulder.slice())
+delete p.shoulder
+}else if(manualCenters.has(p)){
+p.shoulder=manualCenters.get(p)
+manualCenters.delete(p)
+}
+draw()}
 function torsoPanel(){
 $('shoulderBox').hidden=idx('tool')!==0
 for(let [id,o,title] of [['autoA',A(),'기준'],['autoB',B(),'비교']]){
-$(id).disabled=!o?.p.shoulder
-$(id).textContent=title+(o?.p.shoulder?' · 자동 복원':' · 자동')}
+let canUndo=o?.p.length>=6&&manualCenters.has(o.p)
+$(id).disabled=!o?.p.shoulder&&!canUndo
+$(id).textContent=title+(o?.p.shoulder?' · 자동 복원':canUndo?' · 복원 취소':' · 자동')}
 
 $('pairButtons').hidden=idx('tool')>3
 $('headFit').disabled=!pairInfo(A(),B(),0)
