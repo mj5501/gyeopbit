@@ -15,6 +15,16 @@ body.preview #ring,body.preview #sizeTag{display:none}
 #layers{padding:10px;background:#17191e;border-radius:11px;margin:10px 0}#layers button{padding:4px 8px;font-size:13px}#layerList{max-height:152px;overflow:auto;margin:8px 0}.layerRow{display:grid;grid-template-columns:34px 1fr 44px;align-items:center;background:#25262c;margin:3px 0;border-radius:6px;border:1px solid transparent}.layerRow button{border:0;background:none;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}.layerRow.chosen{border-color:#66c9b8;background:#203634}.layerRow button:first-child{color:#87e3cc}#layers .row{gap:5px}#layerInfo{display:block;margin-top:5px}#edgeBox{margin:10px 0 14px}#edgeBox .choice{margin-bottom:4px}#edgeBox button:before{content:"";display:inline-block;width:19px;height:19px;border-radius:50%;vertical-align:middle;margin-right:6px;background:#92e9db}#edgeBox #softTip:before{background:radial-gradient(circle,#92e9db 18%,transparent 71%)}#ring.soft:before{content:"";position:absolute;inset:25%;border-radius:50%;border:1px dashed white;box-shadow:0 0 1px #111}#resizeDlg{background:#202127;color:#f6f4ef;border:1px solid #555761;border-radius:16px;width:min(1480px,98vw);padding:18px}#resizeDlg::backdrop{background:#080911ce}#sizeGrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;margin-top:15px}#sizeCanvas{height:68vh;background:repeating-conic-gradient(#22262a 0 25%,#303339 0 50%) 50%/22px 22px}#sizeGrid input[type=number]{width:72px;padding:6px;background:#17191e;color:#acfff1;border:1px solid #586869;border-radius:6px}#sizeGrid input[type=range]{width:98%;margin:14px 0}#sizeReadout{color:#a5e8dc} @media(max-width:720px){#sizeGrid{grid-template-columns:1fr}#sizeCanvas{height:43vh}}#batchDlg{width:min(1250px,95vw);max-height:92vh;background:#202127;color:white;border:1px solid #51515b;border-radius:16px;padding:20px}#batchDlg::backdrop{background:#080911ce}#batchControls{padding:0;border:none;margin:0;min-width:0}#batchRef{max-width:min(260px,100%)}#batchGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px;max-height:54vh;overflow:auto;margin:12px 0}#batchGrid article{border-radius:12px;padding:10px;background:#17181c;border:1px solid #434550;text-align:center}#batchGrid .refCard{border-color:#9adbd4}#batchGrid .dimCard{opacity:.6}#batchGrid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%}.thumbs{display:flex;gap:4px;margin:8px 0}.thumbs canvas{flex:1;width:48%;height:225px;object-fit:contain;cursor:default;touch-action:auto}#batchMsg{color:#a5e8dc;overflow-wrap:anywhere}#compareSize{min-width:0}#sizePair,#sizeNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#sizeNames{margin-bottom:6px;color:#a5e8dc}#sizeNames span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sizePair{height:65vh;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;align-items:start}#sizePair canvas{display:block;background:repeating-conic-gradient(#22262a 0 25%,#303339 0 50%) 50%/22px 22px}#sizeRef{cursor:crosshair}#sizePair #sizeCanvas{touch-action:none}#sizeAlignment{font-size:13px;margin:10px 0}@media(max-width:820px){#sizeGrid{grid-template-columns:1fr}#sizePair{height:45vh}}#quickArea{margin:8px 0 14px;padding:10px;background:#17191e;border-radius:10px}#quickArea .choice{margin:6px 0 0}#quickArea button{font-size:12px;line-height:1.4}#quickArea kbd{display:block;margin-top:4px}#keys{max-height:80vh;overflow:auto}#pairDialog{width:min(1100px,96vw);background:#202127;color:white;border:1px solid #555761;border-radius:16px;padding:20px}#pairDialog::backdrop{background:#080911cc}#pairPics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;color:#a5e8dc}#pairPics canvas{height:48vh;display:block;margin-top:6px;cursor:default}#pairNumbers{color:#ffcd87;margin-right:auto}#pairPct{min-width:62px}#pairButtons{margin:10px 0}#pairButtons button{font-size:13px;padding:8px}#frameKeys{margin:7px 0;font-size:13px;gap:8px}#frameKeys label{padding:5px 8px}#frameKeys input{accent-color:currentColor}#warpControls{background:#181920;border:1px solid #474053;border-radius:12px;padding:10px 14px;margin-top:10px}#warpControls b,#warpControls output{color:#dbbaff}#warpControls output{min-width:62px;text-align:right}#warpControls label,#warpControls button{padding:4px 9px}#warpControls input[type=range]{accent-color:#c8a0ff}#warpControls .row{margin:4px 0}#pairDialog{max-height:95vh;overflow:auto}#pairDialog #pairPics canvas{height:clamp(185px,40vh,460px)}#pairTip{margin-bottom:0}@media(min-width:901px){
 main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - var(--panel-top,10px) - 10px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#737681 #25262c}
 }
+#toneDialog{width:min(1500px,97vw);max-height:95vh;background:#202127;color:#eee;border:1px solid #505460;border-radius:16px;padding:16px}
+#toneDialog::backdrop{background:#090a10c9}
+#toneLayout{display:grid;grid-template-columns:1fr 1fr 280px;gap:12px;margin-top:12px}
+#toneLayout>div{min-width:0}
+#toneLayout canvas{display:block;height:72vh;cursor:grab;margin-top:6px}
+#toneControls{max-height:77vh;overflow:auto;padding:0 9px}
+#toneControls label{display:block;background:none;border:0;padding:5px 0}
+#toneControls input{display:block;width:98%;margin:6px 0;accent-color:#ffbcaa}
+#toneControls output{float:right;color:#a5e8dc}
+@media(max-width:850px){#toneLayout{grid-template-columns:1fr 1fr}#toneLayout canvas{height:38vh}#toneControls{grid-column:1/-1;max-height:none}}
 </style>
 <header><strong><i>◒</i> 겹빛</strong><small style="margin-right:auto">캐릭터 보정실　 /　오프라인</small><label>기준 열기<input type=file id=loadRef hidden accept=".json"></label><button id=saveRef disabled>기준만 저장</button><button onclick="location.reload()">초기화</button><label>＋ 이미지 추가<input id=files multiple type=file accept="image/png,image/jpeg,image/webp" hidden></label><div class=row><button id=batchOpen style="background:#a5e8dc;color:#123832;font-weight:bold">일괄 색감 보정</button><button id=openProject style="color:#a5e8dc;border-color:#549c90">세트 열기</button><input id=projectFile type=file hidden accept=".json,application/json"><button id=projectSave disabled>기준 + 레이어 세트 저장</button></div><label title="저장할 때마다 폴더와 파일명을 선택합니다"><input id=askPath type=checkbox autocomplete=off> 저장 위치 묻기</label><label><input id=renamePng type=checkbox autocomplete=off> 이름 변경</label><button class=hot id=save disabled>보정 PNG 저장</button></header><small id=projectStatus role=status style="color:#a5e8dc"></small>
 <div class=row style="margin-bottom:14px"><small id=refInfo>세트 저장은 양쪽 그림과 기준점, 레이어를 한 파일에 담아요. 기준만 저장하면 왼쪽 그림과 기준점만 담아요.</small></div><main><section><nav><select id=view><option>나란히</option><option>겹쳐 보기</option><option>차이 강조</option></select><select id=zoom><option>전체 보기</option><option>눈높이 정렬</option><option>얼굴 확대</option><option>어깨 정렬</option></select><label><input type=checkbox id=dots checked> 기준점 · G</label><label title="현재 레이어에 칠한 곳을 표시합니다. 저장 이미지에는 나오지 않아요."><input type=checkbox id=showPaint checked> 칠한 영역 보기 · Q</label><label>표시 진하기 <input type=range id=maskAlpha min=10 max=100 value=75 style="width:72px" aria-label="칠한 영역 표시 농도" title="화면 표시만 조절해요. 보정 강도는 바뀌지 않아요."></label><button id=before>원본 보기 · Space</button><label style="color:#8edbff"><input type=checkbox checked id=crossMain> 중앙 십자선 · C</label><label><input type=checkbox checked id=gridMain> 격자 · H</label><select aria-label="격자 분할 수" id=divMain><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option><option value="3">3 × 3</option></select></nav>
@@ -25,7 +35,7 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <div class=row><button id=mark>기준점 다시 찍기</button><button id=undo>한 점 취소</button><button id=swap>기준 ↔ 비교</button></div>
 </section>
 <aside><div class="choice major"><button id=pointMode class=selected>기준점</button><button id=shapeTab disabled>형태 수정</button><button id=areaTab disabled>선택</button><button id=colorTab disabled>색상 보정</button></div>
-<div class=choice id=shapeTools hidden><button id=push>밀기</button><button id=grow>확대</button><button id=shrink>축소</button></div><div id=shapeGuide hidden style="margin:8px 0 14px"><label style="display:block"><input type=checkbox id=shapeDots checked> 기준점 보이기 · G</label><small id=dotNote></small></div>
+<button id=toneOpen disabled style="width:100%;margin:0 0 10px;border-color:#64998f;color:#a5e8dc">슬라이더로 색상 조절</button><div class=choice id=shapeTools hidden><button id=push>밀기</button><button id=grow>확대</button><button id=shrink>축소</button></div><div id=shapeGuide hidden style="margin:8px 0 14px"><label style="display:block"><input type=checkbox id=shapeDots checked> 기준점 보이기 · G</label><small id=dotNote></small></div>
 <div class=choice id=colorTools hidden><button id=match>두 색 맞추기</button><button id=local>수동 색상</button><button id=erase>지우개 · E</button></div>
 <div id=pairButtons><div class=row><button id=headFit disabled>머리 크기</button><button id=neckFit disabled>목 길이</button><button id=waistFit disabled>허리너비</button><button id=shoulderFit disabled>어깨너비 맞추기</button><button id=eyeFit disabled>눈 간격 맞추기</button></div><small>눈은 4번, 머리·목·어깨는 6번까지 필요해요. 허리너비는 9번과 10번에 화면 왼쪽과 오른쪽 허리띠 끝을 찍으세요.</small></div><div id=shoulderBox style="padding:10px;background:#17191e;border-radius:10px;margin:10px 0"><b>어깨 중앙</b><p>6번까지 찍은 뒤 목 아래 중심점으로 드래그하세요. 양쪽 그림을 따로 조정할 수 있어요.</p><div class=row><button id=autoA>기준 · 자동</button><button id=autoB>비교 · 자동</button></div><small>자동 복원 후 같은 버튼을 다시 누르면 직접 찍은 어깨 중앙으로 돌아가요.</small></div><p id=torsoInfo style="color:#ffcf91">8번은 허리띠 중앙이에요.</p><button id=torsoGo class=hot disabled>상체 길이 맞추기</button><p id=pointHint>눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.</p>
 <div id=quickArea hidden><button id=allPaint style="width:100%;margin-bottom:7px">이미지 전체 선택 · Ctrl+A</button><small>칠할 영역 선택</small><div class=choice><button id=quick0>사각형<kbd>M</kbd></button><button id=quick1>올가미<kbd>L</kbd></button><button id=quick2>다각형<kbd>F</kbd></button><button id=quick3>마법봉<kbd>W</kbd></button></div></div><select hidden id=tool><option>비교 · 기준점 / 색 찍기</option><option>밀기 · 윤곽 이동</option><option>확대 · 볼륨 키우기</option><option>축소 · 볼륨 줄이기</option><option>부분 색상 · 칠하기</option><option>지우개 · 부분 색상만</option><option>두 색 맞추기 · 조절값 추천</option><option>선택</option></select>
@@ -98,6 +108,20 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <div id=batchMsg role=status></div><div id=batchGrid></div>
 <small>원래 크기와 투명도를 유지해요. 닫으면 이 창에서만 추가한 그림은 목록에서 빠져요. 원본과 레이어는 그대로 남아요.</small>
 </dialog>
+<dialog id=toneDialog aria-label="슬라이더로 색상 조절">
+<div class=row><strong style="margin-right:auto">색상 조절</strong><select id=toneScope aria-label="적용 범위"><option>선택 영역만</option><option>비교 그림 전체</option></select><button id=toneReset>값 초기화</button><button id=toneCancel>취소</button><button class=hot id=toneApply>새 레이어로 적용</button></div>
+<div id=toneLayout><div>기준 그림<canvas id=toneLeft></canvas></div><div>조절 결과　<label><input type=checkbox id=toneBefore> 조절 전 보기</label><canvas id=toneRight></canvas></div>
+<div id=toneControls><small>휠로 확대 · 드래그로 이동<br>슬라이더 더블클릭으로 0 복원</small>
+<label>채도<output id=tv0>0</output><input id=ts0 type=range min=-100 max=100 value=0></label>
+<label>따뜻함<output id=tv1>0</output><input id=ts1 type=range min=-100 max=100 value=0></label>
+<label>색조 · 초록 ↔ 자홍<output id=tv2>0</output><input id=ts2 type=range min=-100 max=100 value=0></label>
+<label>선명도<output id=tv3>0</output><input id=ts3 type=range min=-100 max=100 value=0></label>
+<label>밝기<output id=tv4>0</output><input id=ts4 type=range min=-100 max=100 value=0></label>
+<label>노출<output id=tv5>0</output><input id=ts5 type=range min=-100 max=100 value=0></label>
+<label>대비<output id=tv6>0</output><input id=ts6 type=range min=-100 max=100 value=0></label>
+<label>하이라이트<output id=tv7>0</output><input id=ts7 type=range min=-100 max=100 value=0></label>
+<label>그림자<output id=tv8>0</output><input id=ts8 type=range min=-100 max=100 value=0></label>
+<small>피부가 분홍빛이면 색조를 왼쪽으로 조금 옮겨 보세요.</small></div></div></dialog>
 <dialog id=pairDialog>
 <div class=row><strong id=pairTitle style="margin-right:auto"></strong><button id=pairClose>취소</button><button class=hot id=pairApply>적용</button></div>
 <p id=pairNote>두 그림의 머리 높이를 맞춰 비교해요. 노란 원은 목표 위치, 민트색 점은 현재 위치예요.</p>
@@ -250,7 +274,7 @@ $('files').onchange=e=>{add([...e.target.files]);e.target.value=''}
 ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();if(batchDlg.open)return addBatch([...e.dataTransfer.files]);add([...e.dataTransfer.files])}
 function reset(){cancelOutline();resetAreaHistory();unselectPaint();endPick();sample=[];recommendation=null;$('power').value=0;for(let k in cams)cams[k]=fresh();if(!A())return
 syncTabs(idx('tool'));if(idx('tool')>=5)$('tool').onchange();$('saveRef').disabled=false
-for(let id of ['view','swap','mode','tool','local','match','erase','shapeTab','colorTab','areaTab','projectSave','power','apply'])$(id).disabled=!B()
+for(let id of ['view','swap','mode','tool','local','match','erase','toneOpen','shapeTab','colorTab','areaTab','projectSave','power','apply'])$(id).disabled=!B()
 if(!B()){$('view').selectedIndex=0;$('mode').selectedIndex=0;$('tool').selectedIndex=0;$('tool').onchange();active=A();$('empty').hidden=true;$('stage').hidden=false;draw();return}
 active=A().p.length<10?A():B();pairs=[];pending=null;$('empty').hidden=true;$('stage').hidden=false;$('save').disabled=false;update()}
 function update(){
@@ -721,6 +745,87 @@ let s=stats(c)
 checkpoint(b);Object.assign(b,{layers,c,s,sel:layers.length-1})
 selectData(b);layerUI();update()
 hint.textContent=amount+'%로 새 레이어에 적용했어요. Q로 표시를 끄고 레이어 불투명도로 효과를 조절하세요.'}
+let toneJob=null
+const toneSliders=Array.from({length:9},(_,i)=>$('ts'+i))
+function toneRender(){
+let t=toneJob;if(!t)return
+let [sat,warm,tint,sharp,bright,expo,contrast,hi,shadow]=toneSliders.map(el=>+el.value/100)
+let {w,h,src,base,patch,coverage}=t,d=patch.data,mask=idx('toneScope')===0?selectionMask:null
+let gain=2**(expo*.8),curve=2**contrast,changed=false
+coverage.fill(0);d.set(base)
+for(let m=0;m<w*h;m++){
+let i=m*4
+if(!src[i+3]||(mask&&!mask[m]))continue
+let r=src[i],g=src[i+1],b=src[i+2],y=.299*r+.587*g+.114*b,u=y/255
+let light=(y*gain-128)*curve+128+bright*65+hi*u*u*75+shadow*(1-u)*(1-u)*75
+if(sharp){
+let sum=0,n=0
+for(let j of [m%w?i-4:i,m%w!==w-1?i+4:i,i>=4*w?i-4*w:i,i+4*w<src.length?i+4*w:i]){
+if(src[j+3]){sum+=.299*src[j]+.587*src[j+1]+.114*src[j+2];n++}}
+light+=sharp*(y-sum/n)}
+let scale=(1+sat)*gain*curve
+d[i]+=Math.round(light+(r-y)*scale+warm*32+tint*16-r)
+d[i+1]+=Math.round(light+(g-y)*scale-tint*22-g)
+d[i+2]+=Math.round(light+(b-y)*scale-warm*32+tint*16-b)
+if(d[i]!==base[i]||d[i+1]!==base[i+1]||d[i+2]!==base[i+2]){coverage[m]=255;changed=true}}
+t.pic.getContext('2d').putImageData(patch,0,0)
+composite({...t.b,layers:t.layers},t.result)
+$('toneApply').disabled=!changed
+toneViews()}
+function toneViews(){
+if(!toneJob)return
+for(let v of toneJob.views){
+let el=v.el,c=v===toneJob.views[0]?A().c:$('toneBefore').checked?toneJob.b.c:toneJob.result
+let w=el.clientWidth,h=el.clientHeight
+el.width=w*2;el.height=h*2
+let scale=Math.min(w/c.width,h/c.height)*v.zoom
+let g=el.getContext('2d');g.setTransform(2,0,0,2,0,0)
+g.drawImage(c,(w-c.width*scale)/2+v.x,(h-c.height*scale)/2+v.y,c.width*scale,c.height*scale)}}
+function toneRefresh(){
+if(!toneJob||toneJob.frame)return
+toneJob.frame=requestAnimationFrame(()=>{if(toneJob){toneJob.frame=0;toneRender()}})}
+toneSliders.forEach((el,i)=>{
+el.oninput=()=>{$('tv'+i).value=el.value;toneRefresh()}
+el.ondblclick=()=>{el.value=0;el.oninput()}})
+$('toneBefore').onchange=toneViews
+$('toneScope').onchange=toneRefresh
+$('toneReset').onclick=()=>toneSliders.forEach(el=>el.ondblclick())
+$('toneCancel').onclick=()=>$('toneDialog').close()
+$('toneDialog').onclose=()=>{if(toneJob?.frame)cancelAnimationFrame(toneJob.frame);toneJob=null}
+window.addEventListener('resize',toneViews)
+$('toneOpen').onclick=()=>{
+let b=B();if(!b||drag||raw||toneJob)return
+if(+$('power').value)return alert('전체 색감 미리보기를 적용하거나 강도를 0으로 돌려 주세요.')
+ensureLayers(b)
+let w=b.c.width,h=b.c.height,pic=clonePic(b.bottom),coverage=new Uint8Array(w*h)
+let patch=pic.getContext('2d').getImageData(0,0,w,h)
+let layers=b.layers.concat({...blankLayer('슬라이더 색상 조절'),pic,coverage})
+toneJob={b,w,h,patch,base:patch.data.slice(),src:b.c.getContext('2d').getImageData(0,0,w,h).data,pic,coverage,layers,result:clonePic(b.c),views:[]}
+$('toneScope').selectedIndex=selectionMask?0:1
+$('toneScope').disabled=!selectionMask
+$('toneBefore').checked=false
+toneSliders.forEach((el,i)=>{el.value=0;$('tv'+i).value=0})
+for(let id of ['toneLeft','toneRight']){
+let el=$(id),v={el,x:0,y:0,zoom:1},last
+toneJob.views.push(v)
+el.onwheel=e=>{e.preventDefault()
+let z=Math.min(16,Math.max(1,v.zoom*Math.exp(-Math.sign(e.deltaY)*.2))),f=z/v.zoom
+v.x=z===1?0:v.x*f+(e.offsetX-el.clientWidth/2)*(1-f)
+v.y=z===1?0:v.y*f+(e.offsetY-el.clientHeight/2)*(1-f)
+v.zoom=z;toneViews()}
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);last=e}
+el.onpointermove=e=>{if(last){v.x+=e.clientX-last.clientX;v.y+=e.clientY-last.clientY;last=e;toneViews()}}
+el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>{last=null}
+el.ondblclick=()=>{v.zoom=1;v.x=v.y=0;toneViews()}}
+$('toneDialog').showModal();$('toneApply').disabled=true;toneViews()}
+$('toneApply').onclick=()=>{
+let t=toneJob;if(!t||B()!==t.b)return
+if(t.frame){cancelAnimationFrame(t.frame);t.frame=0;toneRender()}
+if($('toneApply').disabled)return
+let b=t.b,s=stats(t.result)
+checkpoint(b);Object.assign(b,{c:t.result,layers:t.layers,sel:t.layers.length-1,s})
+$('toneDialog').close();selectData(b);layerUI();update()
+$('projectStatus').textContent='색상 조절을 새 레이어에 적용했어요. Q로 칠한 영역 표시를 끌 수 있어요.'}
 function blankLayer(name){return {name,visible:true,alpha:100}}
 function ensureLayers(b){
 if(!b.layers){b.layers=[blankLayer('레이어 1')];b.sel=0;b.bottom=b.c}
@@ -843,7 +948,7 @@ for(let [id,label,min,max,v] of [['hue','색상',-180,180,0],['sat','채도',-10
 $('tones').innerHTML+='<div>'+label+' <input type=range id='+id+' min='+min+' max='+max+' value='+v+'> <output id='+id+'V>'+v+'</output></div>'}
 for(let id of ['radius','amount','hue','sat','light','warm'])$(id).oninput=()=>$(id==='radius'?'rad':id==='amount'?'amt':id+'V').value=$(id).value+(id==='radius'?' px':id==='amount'?'%':'')
 window.addEventListener('keydown',e=>{
-if(pairDialog.open||batchDlg.open)return; if(gridShortcut(e))return; if(dlg.open){arrowMove(e);return}if(batchDlg.open)return
+if($('toneDialog').open||pairDialog.open||batchDlg.open)return; if(gridShortcut(e))return; if(dlg.open){arrowMove(e);return}if(batchDlg.open)return
 if(B()&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyA'||e.key==='a'||e.key==='A')&&!e.target?.isContentEditable&&!['text','number','search','password'].includes(e.target?.type)&&e.target?.tagName!=='TEXTAREA'){
 e.preventDefault();if(!e.repeat)selectFullImage();return}
 if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!drag&&!raw&&!e.repeat&&e.code==='KeyT'&&selectionMask){e.preventDefault();$('sizeStart').onclick();return}
