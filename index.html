@@ -1,0 +1,1437 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>겹빛 · 캐릭터 보정실</title>
+<style>
+*{box-sizing:border-box}body{background:#141519;color:#f6f4ef;margin:auto;max-width:1600px;padding:22px;font:14px/1.6 "Malgun Gothic",sans-serif}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{margin-bottom:20px}strong{font-size:23px;letter-spacing:-1px}strong i{color:#ecad9f}small,p{color:#b8b8c4;font-size:13px}button,select,label{background:#303139;border:1px solid #41424b;color:inherit;padding:9px 13px;border-radius:9px;cursor:pointer;font:inherit}button:hover,label:hover{border-color:#edae9c}.hot{background:#ffbfaa;color:#271712;font-weight:bold}main{display:grid;grid-template-columns:1fr 330px;gap:16px}section,aside{background:#202127;border:1px solid #32333a;border-radius:16px;padding:16px;min-width:0}nav{margin-bottom:14px}#stage{display:flex;gap:8px}canvas{width:100%;min-width:0;height:clamp(390px,64vh,900px);background:radial-gradient(#42434a 1px,transparent 1px) 0 0/16px 16px,#18191e;border-radius:10px;touch-action:none;cursor:crosshair}#stage>div{flex:1;min-width:0}select{max-width:100%}#stage select{width:100%;margin-bottom:8px}h3{margin:0 0 12px;color:#ffbfaa}hr{border:0;border-top:1px solid #393940;margin:18px 0}input{accent-color:#ffb29b;vertical-align:middle}#empty{padding:14vh 8px;text-align:center;border:1px dashed #67636b;border-radius:13px;background:radial-gradient(ellipse at center,#352c32,#1b1c21)}#empty b{font-size:44px;color:#ffbfaa}#report div{padding:8px 0;border-bottom:1px solid #34353c}em{float:right;color:#9adbd4;font-style:normal}#palette span{display:inline-block;border-radius:6px;width:16%;height:28px;margin:4px 1%;border:1px solid #ffffff30}#guide{color:#f2c6b7}button:disabled{opacity:.4} [hidden]{display:none!important}@media(max-width:900px){main{grid-template-columns:1fr}body{padding:8px}canvas{height:46vh}}
+#ring{position:fixed;pointer-events:none;border-radius:50%;border:1px solid white;box-shadow:0 0 0 1px #141519aa,inset 0 0 0 1px #141519aa;transform:translate(-50%,-50%)}#ring:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:white;box-shadow:0 0 0 1px black}#tool{width:100%;color:#a5e8dc}#tones div{margin-top:6px}#brush input{width:45%}#brush output{color:#ffbfaa}#history{color:#a5e8dc}#sizeTag{position:fixed;pointer-events:none;color:white;background:#101217dc;font:12px/1.5 sans-serif;border-radius:6px;padding:3px 7px}#ring[hidden]+#sizeTag{display:none}
+#recommend{background:#143937;border:1px solid #56bcae;border-radius:12px;margin:0 0 12px;padding:12px;color:#acfff1}
+#values{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:8px}
+#values b{display:block;font-size:21px;color:#fff;font-variant-numeric:tabular-nums}
+#recommend small{color:#bcdfda}
+#keys{position:fixed;right:12px;bottom:12px;z-index:9;border:1px solid #565960;background:#23262dfa;border-radius:12px;padding:8px 13px;box-shadow:0 4px 20px #0005;font-size:13px}
+#keys summary{cursor:pointer;color:#abeadd}#keys div{margin:7px 0;display:flex;gap:24px;justify-content:space-between}
+kbd{font:600 12px monospace;color:#ffd1bc}
+#originalFlag{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10;border-radius:25px;background:#ffbfaa;color:#241a18;font-weight:700;padding:6px 16px;pointer-events:none}
+body.preview #ring,body.preview #sizeTag{display:none}
+.choice{display:flex;gap:4px;margin-bottom:12px}.choice button{flex:1;font-size:13px;padding:9px 2px;white-space:nowrap}.choice .selected{background:#244642;color:#adfff1;border-color:#65caba}.major{padding-bottom:12px;border-bottom:1px solid #393940}.major .selected{background:#ffbfaa;color:#271712;border-color:#ffbfaa;font-weight:bold}#allColor summary{cursor:pointer;color:#ffbfaa;font-weight:bold;padding:6px 0 12px}
+#layers{padding:10px;background:#17191e;border-radius:11px;margin:10px 0}#layers button{padding:4px 8px;font-size:13px}#layerList{max-height:152px;overflow:auto;margin:8px 0}.layerRow{display:grid;grid-template-columns:34px 1fr 44px;align-items:center;background:#25262c;margin:3px 0;border-radius:6px;border:1px solid transparent}.layerRow button{border:0;background:none;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}.layerRow.chosen{border-color:#66c9b8;background:#203634}.layerRow button:first-child{color:#87e3cc}#layers .row{gap:5px}#layerInfo{display:block;margin-top:5px}#edgeBox{margin:10px 0 14px}#edgeBox .choice{margin-bottom:4px}#edgeBox button:before{content:"";display:inline-block;width:19px;height:19px;border-radius:50%;vertical-align:middle;margin-right:6px;background:#92e9db}#edgeBox #softTip:before{background:radial-gradient(circle,#92e9db 18%,transparent 71%)}#ring.soft:before{content:"";position:absolute;inset:25%;border-radius:50%;border:1px dashed white;box-shadow:0 0 1px #111}#resizeDlg{background:#202127;color:#f6f4ef;border:1px solid #555761;border-radius:16px;width:min(1480px,98vw);padding:18px}#resizeDlg::backdrop{background:#080911ce}#sizeGrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;margin-top:15px}#sizeCanvas{height:68vh;background:repeating-conic-gradient(#22262a 0 25%,#303339 0 50%) 50%/22px 22px}#sizeGrid input[type=number]{width:72px;padding:6px;background:#17191e;color:#acfff1;border:1px solid #586869;border-radius:6px}#sizeGrid input[type=range]{width:98%;margin:14px 0}#sizeReadout{color:#a5e8dc} @media(max-width:720px){#sizeGrid{grid-template-columns:1fr}#sizeCanvas{height:43vh}}#batchDlg{width:min(1250px,95vw);max-height:92vh;background:#202127;color:white;border:1px solid #51515b;border-radius:16px;padding:20px}#batchDlg::backdrop{background:#080911ce}#batchControls{padding:0;border:none;margin:0;min-width:0}#batchRef{max-width:min(260px,100%)}#batchGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:12px;max-height:54vh;overflow:auto;margin:12px 0}#batchGrid article{border-radius:12px;padding:10px;background:#17181c;border:1px solid #434550;text-align:center}#batchGrid .refCard{border-color:#9adbd4}#batchGrid .dimCard{opacity:.6}#batchGrid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%}.thumbs{display:flex;gap:4px;margin:8px 0}.thumbs canvas{flex:1;width:48%;height:225px;object-fit:contain;cursor:default;touch-action:auto}#batchMsg{color:#a5e8dc;overflow-wrap:anywhere}#compareSize{min-width:0}#sizePair,#sizeNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#sizeNames{margin-bottom:6px;color:#a5e8dc}#sizeNames span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sizePair{height:65vh;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;align-items:start}#sizePair canvas{display:block;background:repeating-conic-gradient(#22262a 0 25%,#303339 0 50%) 50%/22px 22px}#sizeRef{cursor:crosshair}#sizePair #sizeCanvas{touch-action:none}#sizeAlignment{font-size:13px;margin:10px 0}@media(max-width:820px){#sizeGrid{grid-template-columns:1fr}#sizePair{height:45vh}}#quickArea{margin:8px 0 14px;padding:10px;background:#17191e;border-radius:10px}#quickArea .choice{margin:6px 0 0}#quickArea button{font-size:12px;line-height:1.4}#quickArea kbd{display:block;margin-top:4px}#keys{max-height:80vh;overflow:auto}#pairDialog{width:min(1100px,96vw);background:#202127;color:white;border:1px solid #555761;border-radius:16px;padding:20px}#pairDialog::backdrop{background:#080911cc}#pairPics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;color:#a5e8dc}#pairPics canvas{height:48vh;display:block;margin-top:6px;cursor:default}#pairNumbers{color:#ffcd87;margin-right:auto}#pairPct{min-width:62px}#pairButtons{margin:10px 0}#pairButtons button{font-size:13px;padding:8px}#frameKeys{margin:7px 0;font-size:13px;gap:8px}#frameKeys label{padding:5px 8px}#frameKeys input{accent-color:currentColor}</style>
+<header><strong><i>◒</i> 겹빛</strong><small style="margin-right:auto">캐릭터 보정실　 /　오프라인</small><label>기준 열기<input type=file id=loadRef hidden accept=".json"></label><button id=saveRef disabled>기준 저장</button><button onclick="location.reload()">초기화</button><label>＋ 이미지 추가<input id=files multiple type=file accept="image/png,image/jpeg,image/webp" hidden></label><div class=row><button id=batchOpen style="background:#a5e8dc;color:#123832;font-weight:bold">일괄 색감 보정</button><button id=openProject style="color:#a5e8dc;border-color:#549c90">레이어 작업 열기</button><input id=projectFile type=file hidden accept=".json,application/json"><button id=projectSave disabled>레이어 작업 저장</button></div><button class=hot id=save disabled>보정 PNG 저장</button></header><small id=projectStatus role=status style="color:#a5e8dc"></small>
+<div class=row style="margin-bottom:14px"><small id=refInfo>기준 저장은 왼쪽 그림과 기준점을 한 파일에 담아요. 다음에 .json 파일을 끌어 놓아도 됩니다.</small></div><main><section><nav><select id=view><option>나란히</option><option>겹쳐 보기</option><option>차이 강조</option></select><select id=zoom><option>전체 보기</option><option>눈높이 정렬</option><option>얼굴 확대</option><option>어깨 정렬</option></select><label><input type=checkbox id=dots checked> 기준점 · G</label><label title="Q 키로 표시 전환"><input type=checkbox id=showPaint checked> 마스크 · Q</label><input type=range id=maskAlpha min=10 max=100 value=75 style="width:72px" aria-label="칠한 영역 표시 농도" title="표시 농도"><button id=before>원본 보기 · Space</button><label style="color:#8edbff"><input type=checkbox checked id=crossMain> 중앙 십자선 · C</label><label><input type=checkbox checked id=gridMain> 격자 · H</label><select aria-label="격자 분할 수" id=divMain><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option><option value="3">3 × 3</option></select></nav>
+<div id=empty><b>◫</b><h2>비교할 그림을 여기로 끌어오세요</h2><p>첫 장이 기준이 됩니다. 나중에 바꿀 수 있어요.<br>PNG · WebP · JPG　 /　한 장부터 기준점 저장 가능</p><br><label for=files class=hot>내 그림 선택</label></div>
+<small>휠로 확대 · 빈 곳을 드래그해 이동 · 클릭으로 점 추가 · 점을 드래그해 수정</small><div id=stage hidden><div><select id=aa></select><div class=row style="margin:0 0 8px"><button onclick="magnify('ca',.5)">−</button><output id="caPct" style="min-width:46px;text-align:center">100%</output><button onclick="magnify('ca',2)">＋</button><button onclick="home('ca')">배율 초기화</button></div><canvas id=ca></canvas></div><div id=right><select id=bb></select><div class=row style="margin:0 0 8px"><button onclick="magnify('cb',.5)">−</button><output id="cbPct" style="min-width:46px;text-align:center">100%</output><button onclick="magnify('cb',2)">＋</button><button onclick="home('cb')">배율 초기화</button></div><canvas id=cb></canvas></div></div>
+<div id=blend hidden>비교 그림 불투명도 <input id=opacity type=range value=50></div>
+<p id=guide>그림은 이 브라우저에서만 처리됩니다. 새로고침하면 작업이 초기화돼요.</p>
+<div class=row><button id=mark>기준점 다시 찍기</button><button id=undo>한 점 취소</button><button id=swap>기준 ↔ 비교</button></div>
+<p>나란히 보기에서 원하는 그림을 클릭하고 점을 드래그하세요. 좌우는 화면 기준입니다. 정수리는 튀어나온 머리카락을 빼고, 어깨는 소매와 몸판이 만나는 곳을 찍어 주세요.</p></section>
+<aside><div class="choice major"><button id=pointMode class=selected>기준점</button><button id=shapeTab disabled>형태 수정</button><button id=areaTab disabled>선택</button><button id=colorTab disabled>색상 보정</button></div>
+<div class=choice id=shapeTools hidden><button id=push>밀기</button><button id=grow>확대</button><button id=shrink>축소</button></div><div id=shapeGuide hidden style="margin:8px 0 14px"><label style="display:block"><input type=checkbox id=shapeDots checked> 기준점 보이기 · G</label><small id=dotNote></small></div>
+<div class=choice id=colorTools hidden><button id=match>두 색 맞추기</button><button id=local>수동 색상</button><button id=erase>지우개 · E</button></div>
+<div id=pairButtons><div class=row><button id=headFit disabled>머리 크기</button><button id=neckFit disabled>목 길이</button><button id=waistFit disabled>허리너비</button><button id=shoulderFit disabled>어깨너비 맞추기</button><button id=eyeFit disabled>눈 간격 맞추기</button></div><small>눈은 4번, 머리·목·어깨는 6번까지 필요해요. 허리너비는 9번과 10번에 화면 왼쪽과 오른쪽 허리띠 끝을 찍으세요.</small></div><div id=shoulderBox style="padding:10px;background:#17191e;border-radius:10px;margin:10px 0"><b>어깨 중앙</b><p>6번까지 찍은 뒤 목 아래 중심점으로 드래그하세요. 양쪽 그림을 따로 조정할 수 있어요.</p><div class=row><button id=autoA>기준 · 자동</button><button id=autoB>비교 · 자동</button></div><small>버튼을 누르면 해당 그림의 자동 중점으로 돌아가요.</small></div><p id=torsoInfo style="color:#ffcf91">8번은 허리띠 중앙이에요.</p><button id=torsoGo class=hot disabled>상체 길이 맞추기</button><p id=pointHint>눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.</p>
+<div id=quickArea hidden><button id=allPaint style="width:100%;margin-bottom:7px">이미지 전체 선택 · Ctrl+A</button><small>칠할 영역 선택</small><div class=choice><button id=quick0>사각형<kbd>M</kbd></button><button id=quick1>올가미<kbd>L</kbd></button><button id=quick2>다각형<kbd>Shift+L</kbd></button><button id=quick3>마법봉<kbd>W</kbd></button></div></div><select hidden id=tool><option>비교 · 기준점 / 색 찍기</option><option>밀기 · 윤곽 이동</option><option>확대 · 볼륨 키우기</option><option>축소 · 볼륨 줄이기</option><option>부분 색상 · 칠하기</option><option>지우개 · 부분 색상만</option><option>두 색 맞추기 · 조절값 추천</option><option>선택</option></select>
+<button id=cancelPick hidden style="width:100%;margin:0 0 10px;color:#ffbfaa;border-color:#d79f8e">↶ 색 다시 찍기 취소 · Esc</button><div id=areaPanel hidden>
+<h3>영역 선택</h3><button id=allImage class=hot style="width:100%;margin-bottom:10px">이미지 전체 선택 · Ctrl+A</button>
+<select id=areaType style="width:100%"><option>사각형</option><option>자유 올가미</option><option>다각형 올가미</option><option>마법봉</option></select>
+<p>방식　<select id=combine autocomplete=off><option>새로 선택</option><option>선택에 추가</option><option>선택에서 빼기</option><option>겹치는 부분만</option></select><br><small id=combineHint role=status></small></p>
+<div id=wandOptions hidden>색 허용치 <input id=tolerance type=range min=0 max=150 value=25><output id=tolVal>25</output><p><input type=checkbox checked id=linked> 인접한 색만 선택</p></div>
+<p id=areaNote></p><div id=polyOptions hidden><button id=finishPoly>다각형 닫기 · Enter</button></div>
+<button id=sizeStart class=hot>선택 영역 크기·위치 조절 · T</button><p id=areaState style="color:#ffcf71"></p>
+<div class=row><button id=undoArea>선택 되돌리기</button><button id=clearArea>해제 · Ctrl+D</button></div><p><button class=hot id=paintArea>색상 보정으로 이동 →</button></p>
+<small>선택한 곳 안에서만 색을 칠하거나 지울 수 있어요. 한 번에 칠하려면 색상 레이어 아래의 ‘현재 색상 설정으로 선택 영역 칠하기’를 누르세요.</small></div>
+<div id=brush hidden><div id=recommend hidden><b>추천 조절값</b><div id=values></div><small id=recNote></small></div><p id=help></p>
+<div id=layers hidden><div class=row><b style="margin-right:auto">색상 레이어</b><button onclick="layerAction('add')">＋ 추가</button><button onclick="layerAction('rename')">이름</button><button onclick="layerAction('remove')">삭제</button></div><div id=layerList></div>
+<div class=row style="margin-bottom:6px"><button id=selectArea title="Ctrl + 레이어 이름 클릭">칠한 영역 선택</button><button id=releaseArea disabled>해제 · Ctrl+D</button></div>
+<small id=selectionStatus hidden style="display:block;color:#ffda80;overflow-wrap:anywhere"></small>
+<button id=fillArea disabled style="width:100%;margin:6px 0;border-color:#64998f">현재 색상 설정으로 선택 영역 칠하기</button>
+<small style="display:block;margin-bottom:8px">선택 후 다른 레이어에도 칠할 수 있어요.</small>
+불투명도 <input id=opacityL type=range value=100><output id=percentL>100%</output><small id=layerInfo></small></div>
+<div id=layerOpt hidden style="background:#17191e;padding:12px;border-radius:10px;margin-bottom:12px"><label style="border:none;background:none;padding:0"><input type=checkbox id=stack style="width:auto"> 덧칠 효과 누적</label><br><small id=stackHint>같은 설정으로 덧칠하면 가장 강하게 칠한 만큼만 적용돼요.</small></div>
+<div id=edgeBox hidden><b>브러시 끝</b><div class=choice style="margin-top:6px"><button id=hardTip class=selected>선명한 끝</button><button id=softTip>부드러운 끝</button></div><small id=tipInfo>원 끝까지 같은 강도로 칠해요. 넓은 면에 좋아요.</small></div><div>반경 <input id=radius type=range min=5 max=450 value=95> <output id=rad>95 px</output></div>
+<div>강도 <input id=amount type=range min=1 max=100 value=40> <output id=amt>40%</output></div>
+<div id=samples hidden style="padding:12px;margin:12px 0;background:#17191e;border-radius:10px"><div id=swatches></div><p id=advice></p><div id=adjustments hidden>
+<div>색상 <input type=range id=angle min=-180 max=180 value=0><output id=angleV></output></div>
+<div>채도 <input type=range id=chroma min=-100 max=300 value=0><output id=chromaV></output></div>
+<div>명도 <input type=range id=lift min=-100 max=100 value=0><output id=liftV></output></div>
+<p><input style="width:auto" type=checkbox checked id=keepL> <label for=keepL style="border:none;padding:0;background:none">원래 명암 유지</label></p>
+<small>브러시 강도 100%에서 설정값이 모두 적용돼요.</small><p><button id=restoreSettings>추천값 복원</button></p></div><button id=again>색 다시 찍기 · R</button></div><div id=tones hidden></div><p>Shift + 드래그로 화면 이동 · [ 축소 · ] 확대<br><span id=paintHint>민트색은 칠한 영역, 노란 점선은 선택 경계예요. Q 키는 민트색 마스크만 켜고 꺼요. 저장한 PNG에는 포함되지 않아요.</span><br>형태를 먼저 고치고 전체 색감을 적용한 뒤 부분 색을 칠하세요. 형태나 전체 색감을 다시 적용하면 레이어가 합쳐져요.</p></div>
+<p class=row><button id=back>↶ 실행 취소</button><button id=forward>↷ 다시 실행</button></p>
+<small id=history></small><hr><details id=allColor><summary>전체 그림 색감 맞추기</summary><select id=mode><option>기준 그림에 맞춤</option><option>전체 그림의 평균에 맞춤</option><option>직접 찍은 색에 맞춤</option></select>
+<p>보정 강도　<input type=range id=power value=0> <output id=num>0%</output></p>
+<button id=apply>색감 적용</button><small>　적용 전에는 미리보기</small><p>직접 보정하면 미리보기도 함께 적용돼요. 그림을 바꾸면 미적용 색감은 초기화돼요.</p><div id=pick hidden><p>두 그림에서 같은 부위를 한 번씩 클릭하세요. 비교 그림에서 비슷한 색을 함께 바꿔요.</p><button id=drop>색 쌍 비우기</button><div id=pairs></div></div>
+<div id=palette></div><small>밝기 구간별 평균색 · 위는 목표, 아래는 보정 후</small>
+</details><hr><h3>비율과 작화 비교</h3><div id=report>그림을 두 장 이상 추가하세요.</div>
+<p>기준 → 비교 적용본 순서입니다. 비율은 머리 높이를 100으로 봅니다. 고개 각도, 원근, 표정이 다르면 수치가 달라져요.</p><hr><h3>수정 힌트</h3><div id=tips>기준점을 찍으면 차이가 큰 항목부터 보여 드려요.</div></aside></main>
+<div id=originalFlag hidden>비교 그림 · 보정 전 원본</div>
+<details id=keys><summary>⌨ 단축키</summary>
+<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / Shift+L</kbd></div><div>마법봉 <kbd>W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>선택 해제 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
+<div id=ring hidden></div><span id=sizeTag></span><dialog id=resizeDlg>
+<div class=row><strong>선택 영역 크기·위치 조절</strong><button style="margin-left:auto" id=cancelSize>취소 · Esc</button><button class=hot id=applySize>적용</button></div>
+<div id=sizeGrid><div id=compareSize><div id=sizeNames><span id=refCaption></span><span id=editCaption></span></div>
+<div class=row id=frameKeys><label style="color:#ffc064"><input type=checkbox id=canvasBorder checked> 저장 경계</label><label style="color:#fface1"><input type=checkbox id=alphaBorder checked> 캐릭터 외곽선</label><small style="color:#8df5df">□ 조절 상자</small><label style="color:#8edbff"><input type=checkbox checked id=crossSize> 중앙 십자선 · C</label><label><input type=checkbox checked id=gridSize> 격자 · H</label><select aria-label="격자 분할 수" id=divSize><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option><option value="3">3 × 3</option></select></div><div id=sizePair><canvas id=sizeRef></canvas><canvas id=sizeCanvas tabindex="0" aria-label="선택 영역 이동 및 크기 조절"></canvas></div>
+<div class=row><select id=sizeAlignment><option>조절 전 높이 맞춤</option><option>같은 픽셀 배율</option></select><button id=clearLine>가이드 지우기</button></div>
+<small>주황색 점선 밖은 저장되지 않아요. 분홍색 윤곽과 안내선은 미리보기에만 표시돼요. 왼쪽 그림을 클릭하면 양쪽에 가로선이 생겨요.</small></div><div>
+<select id=sizeMode><option>선택 부분만</option><option>상체 길이 · 가로 구간 전체</option></select>
+<div id=torsoCard hidden style="background:#163432;padding:12px;border-radius:10px;margin-top:10px"><b style="color:#ffce72">목표 허리 위치</b><p id=torsoText style="color:white"></p><button id=fitTorso class=hot>권장 높이 미리보기</button><p>머리 높이를 기준으로 어깨 중앙부터 허리띠까지의 세로 거리를 비교해요. 자세에 따라 조절하세요.</p></div><p id=sizeHint></p>
+<div id=wideCtrl>너비 <input type=number min=10 max=300 id=scaleX value=100> %<input type=range min=10 max=300 id=slideX value=100></div>
+<div>높이 <input type=number min=10 max=300 id=scaleY value=100> %<input type=range min=10 max=300 id=slideY value=100></div>
+<p id=ratioLine><input type=checkbox checked id=ratioLock> 가로세로 비율 유지</p>
+<div id=moveBox><b>이동 거리 · px</b><p>X <input type=number id=moveX value=0>　Y <input type=number id=moveY value=0></p><button id=resetMove>위치 초기화</button><p>상자 안을 드래그하거나 방향키로 1px씩 이동하세요. Shift와 함께 누르면 10px씩 움직여요.</p></div><p id=sizeReadout></p><button id=sizeReset>100%로 복원</button>
+<p>모서리는 비율을 유지하고, 변 중앙의 손잡이는 한 방향으로만 조절해요. 적용 후 Ctrl+Z로 되돌릴 수 있어요.</p></div></div>
+</dialog>
+<dialog id=batchDlg>
+<div class=row><strong style="margin-right:auto">전체 색감 일괄 보정</strong><button id=batchClose>닫기</button></div>
+<p>편집 중인 그림은 적용한 상태로 가져와요. 미리보기만 한 보정은 제외해요. 새 파일은 이 창에 끌어 놓으세요.</p>
+<fieldset id=batchControls>
+<div class=row><label>＋ 여러 장 추가<input hidden id=batchFiles type=file multiple accept="image/png,image/jpeg,image/webp"></label>
+<select id=batchMode><option>기준 그림에 맞춤</option><option>체크한 그림 평균에 맞춤</option></select>
+<select id=batchRef aria-label="기준 그림"></select>
+강도 <input type=range id=batchStrength value=60><output id=batchPct>60%</output></div>
+<div class=row style="margin:14px 0"><button id=batchAll>전체 선택</button><button id=batchNone>전체 해제</button><small id=batchCount style="margin-right:auto"></small><button class=hot id=batchZip>보정 PNG 일괄 저장 · ZIP</button></div>
+</fieldset>
+<div id=batchMsg role=status></div><div id=batchGrid></div>
+<small>원래 크기와 투명도를 유지해요. 닫으면 이 창에서만 추가한 그림은 목록에서 빠져요. 원본과 레이어는 그대로 남아요.</small>
+</dialog>
+<dialog id=pairDialog>
+<div class=row><strong id=pairTitle style="margin-right:auto"></strong><button id=pairClose>취소</button><button class=hot id=pairApply>적용</button></div>
+<p id=pairNote>두 그림의 머리 높이를 맞춰 비교해요. 노란 원은 목표 위치, 민트색 점은 현재 위치예요.</p>
+<div id=pairPics><div>기준 그림<canvas id=pairA></canvas></div><div>조절 결과<canvas id=pairB></canvas></div></div>
+<div class=row style="margin:12px 0"><b id=pairNumbers></b><button id=pairFit>권장값 미리보기</button><button id=pairReset>원래대로</button><label><input type=checkbox id=pairDots checked> 가이드</label></div>
+<div class=row><input type=range id=pairScale min=85 max=115 step=0.1 value=100 style="flex:1"><output id=pairPct></output></div>
+<p id=pairTip></p>
+</dialog>
+<script>
+const $=s=>document.getElementById(s),items=[],names=['정수리','턱 끝','왼눈 중심','오른눈 중심','왼쪽 어깨','오른쪽 어깨','입 중앙','허리띠 중앙','왼쪽 허리띠 끝','오른쪽 허리띠 끝'],rgb=[0,1,2],idx=s=>$(s).selectedIndex,A=()=>items[idx('aa')],B=()=>items.length<2?undefined:items[idx('bb')],canvas=()=>document.createElement('canvas'),lum=(d,i)=>(d[i]*.299+d[i+1]*.587+d[i+2]*.114),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),mean=(a,b)=>a.map((v,i)=>(v+b[i])/2),css=c=>'rgb('+c.map(Math.round).join(',')+')'
+let active,drag,raw=false,pairs=[],pending,out=canvas(),goal
+function stats(pic){
+let w=pic.width,d=pic.getContext('2d').getImageData(0,0,w,pic.height).data,s=[0,0,0],q=[0,0,0],n=0,b=Array.from({length:5},()=>[0,0,0,0]),edge=0,e=0
+for(let i=0;i<d.length;i+=4){if(d[i+3]<80)continue
+let t=b[Math.min(4,Math.floor(lum(d,i)/51.2))];t[3]++;n++
+for(let k=0;k<3;k++){let v=d[i+k];s[k]+=v;q[k]+=v*v;t[k]+=v}
+if(i%(4*w)&&d[i-1]>80){edge+=Math.abs(lum(d,i)-lum(d,i-4));e++}}
+if(!n)throw Error()
+let m=s.map(v=>v/n);return {m,sd:q.map((v,k)=>Math.sqrt(Math.max(0,v/n-m[k]**2))),b:b.map(t=>t[3]?t.slice(0,3).map(v=>v/t[3]):null),edge:edge/(e||1)}}
+
+function pack(o){
+return JSON.stringify({format:'gyeopbit-reference-1',name:o.name,points:o.p,shoulder:o.p.shoulder,png:o.c.toDataURL('image/png')})}
+function unpack(text){
+let j=JSON.parse(text)
+if(j?.format!=='gyeopbit-reference-1'||typeof j.name!=='string'||typeof j.png!=='string'||!j.png.startsWith('data:image/png;base64,iVBOR')||!Array.isArray(j.points)||j.points.length>10||!j.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))throw Error()
+if(j.shoulder!=null){
+if(j.points.length<6||!Array.isArray(j.shoulder)||j.shoulder.length!==2||!j.shoulder.every(Number.isFinite))throw Error()
+j.points.shoulder=j.shoulder.slice()}
+return j}
+$('saveRef').onclick=()=>{
+let a=A();if(!a)return
+try{
+let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([pack(a)],{type:'application/json'}))
+link.download=a.name.replace(/\.[^.]+$/,'')+'_기준.json'
+link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+$('refInfo').textContent='기준 파일 다운로드 요청 · '+link.download+' · 기준점 '+a.p.length+'개 · 수정 후에는 다시 저장하세요.'
+}catch{alert('기준 파일을 만들지 못했어요. 그림 크기를 확인하세요.')}}
+$('loadRef').onchange=e=>{add([...e.target.files]);e.target.value=''}
+$('local').onclick=()=>{$('tool').selectedIndex=4;$('tool').onchange()}
+$('pointMode').onclick=()=>{$('mode').selectedIndex=0;$('tool').selectedIndex=0;$('view').selectedIndex=0;$('dots').checked=true;$('tool').onchange();if(B())update()}
+function bytes64(bytes){
+if(!bytes)return null
+let result=''
+for(let i=0;i<bytes.length;i+=24576)result+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)))
+return result}
+function from64(s,n){if(!s)return null
+let str=atob(s);if(str.length!==n)throw Error()
+let a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=str.charCodeAt(i);return a}
+function projectText(a,b){
+ensureLayers(b)
+let png=c=>c?c.toDataURL('image/png'):null
+return JSON.stringify({format:'gyeopbit-layers-1',ref:JSON.parse(pack(a)),name:b.name,points:b.p,shoulder:b.p.shoulder,sel:b.sel,base:png(b.bottom),original:png(b.original||b.c),layers:b.layers.map(l=>({name:l.name,alpha:l.alpha,visible:l.visible,pic:png(l.pic),coverage:bytes64(l.coverage),coat:l.coat?{source:png(l.coat.source),key:l.coat.key,mask:bytes64(l.coat.mask)}:null}))})}
+$('projectSave').onclick=()=>{
+let b=B();if(!b)return
+if(+$('power').value){alert('전체 색감 미리보기를 적용하거나 강도를 0으로 바꾼 뒤 저장하세요.');return}
+try{let link=document.createElement('a');link.download=b.name.replace(/\.[^.]+$/,'')+'_레이어.json'
+link.href=URL.createObjectURL(new Blob([projectText(A(),b)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
+catch{alert('작업 파일을 만들지 못했어요. 이미지 크기와 메모리를 확인하세요.')}}
+async function restoreProject(j){
+async function decode(png,base){
+if(typeof png!=='string'||!png.startsWith('data:image/png;base64,iVBOR'))throw Error()
+let im=new Image();im.src=png;await im.decode()
+if(base&&(base.width!==im.width||base.height!==im.height))throw Error()
+return clonePic(im)}
+let ref=unpack(JSON.stringify(j.ref)),c=await decode(ref.png),a={c,name:ref.name,p:ref.points,s:stats(c)}
+let bottom=await decode(j.base),n=bottom.width*bottom.height
+if(!Array.isArray(j.layers)||!j.layers.length||!Number.isInteger(j.sel)||!j.layers[j.sel]||typeof j.name!=='string')throw Error()
+let b={bottom,original:await decode(j.original),c:clonePic(bottom),layers:[],p:unpack(JSON.stringify({...ref,points:j.points,shoulder:j.shoulder})).points,name:j.name,sel:j.sel}
+for(let l of j.layers){
+if(typeof l.name!=='string'||!Number.isFinite(l.alpha)||l.alpha<0||l.alpha>100||typeof l.visible!=='boolean')throw Error()
+let coat=l.coat?{key:l.coat.key,source:await decode(l.coat.source,bottom),mask:from64(l.coat.mask,n)}:null
+if(coat&&!coat.mask)throw Error()
+b.layers.push({name:l.name,alpha:l.alpha,visible:l.visible,coverage:from64(l.coverage,n),pic:l.pic?await decode(l.pic,bottom):null,coat})}
+selectData(b);composite(b,b.c);b.s=stats(b.c)
+return [a,b]}
+
+$('openProject').onclick=()=>$('projectFile').click()
+$('projectFile').onchange=async e=>{
+let file=e.target.files[0];e.target.value=''
+if(!file)return
+$('openProject').disabled=true;$('projectStatus').textContent='레이어 작업을 여는 중…'
+try{await add([file],true)}catch{$('projectStatus').textContent='작업을 열지 못했어요. 레이어 작업 저장으로 만든 JSON 파일을 선택해 주세요.'}
+finally{$('openProject').disabled=false}}
+async function add(files,onlyProject=false){
+let ref=-1,other=-1,previous=idx('bb'),count=items.length,project=false
+
+for(let f of files){let url=URL.createObjectURL(f)
+try{let saved=/\.json$/i.test(f.name)?JSON.parse(await f.text()):null
+if(onlyProject&&saved?.format!=='gyeopbit-layers-1'){$('projectStatus').textContent='레이어 작업 저장으로 만든 *_레이어.json 파일을 선택해 주세요. 기준 파일은 기준 열기에서 불러올 수 있어요.';return}
+if(saved?.format==='gyeopbit-layers-1'){
+let restored=await restoreProject(saved)
+ref=items.length;other=ref+1;project=true
+for(let entry of restored){items.push(entry);for(let id of ['aa','bb'])$(id).add(new Option((id==='aa'?'기준 · ':'비교 · ')+entry.name,items.length-1))}
+continue}
+if(saved)saved=unpack(JSON.stringify(saved))
+let im=new Image();im.src=saved?saved.png:url;await im.decode();let c=canvas(),w=c.width=im.width,h=c.height=im.height;c.getContext('2d').drawImage(im,0,0)
+let p=[]
+let name=saved?saved.name:f.name
+if(saved)p=saved.points
+items.push({c,p,s:stats(c),name})
+if(saved)ref=items.length-1;else other=items.length-1;for(let id of ['aa','bb'])$(id).add(new Option((id==='aa'?'기준 · ':'비교 · ')+name,items.length-1))
+}catch{if(onlyProject)throw Error();alert(f.name+' 파일을 읽지 못했어요.')}finally{URL.revokeObjectURL(url)}}
+if(items.length===count)return
+if(ref>=0){$('aa').selectedIndex=ref;$('pointMode').disabled=false;$('mode').selectedIndex=0;$('tool').selectedIndex=0;$('dots').checked=true}
+if(items.length>1){let b=other>=0?other:previous;$('bb').selectedIndex=b>=0&&b!==idx('aa')?b:(idx('aa')+1)%items.length}
+$('view').selectedIndex=0;$('zoom').selectedIndex=0;reset();if(ref>=0)$('tool').onchange()
+if(project){chooseTool(6);$('projectStatus').textContent='작업 열기 완료 · '+B().name+' · 레이어 '+B().layers.length+'개'}else $('projectStatus').textContent=''}
+$('files').onchange=e=>{add([...e.target.files]);e.target.value=''}
+ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();if(batchDlg.open)return addBatch([...e.dataTransfer.files]);add([...e.dataTransfer.files])}
+function reset(){cancelOutline();oldArea=null;unselectPaint();endPick();sample=[];recommendation=null;$('power').value=0;for(let k in cams)cams[k]=fresh();if(!A())return
+syncTabs(idx('tool'));if(idx('tool')>=5)$('tool').onchange();$('saveRef').disabled=false
+for(let id of ['view','swap','mode','tool','local','match','erase','shapeTab','colorTab','areaTab','projectSave','power','apply'])$(id).disabled=!B()
+if(!B()){$('view').selectedIndex=0;$('mode').selectedIndex=0;$('tool').selectedIndex=0;$('tool').onchange();active=A();$('empty').hidden=true;$('stage').hidden=false;draw();return}
+active=A().p.length<10?A():B();pairs=[];pending=null;$('empty').hidden=true;$('stage').hidden=false;$('save').disabled=false;update()}
+function update(){
+if(!B())return
+let a=A(),b=B(),mode=idx('mode'),f=$('power').value/100
+$('num').value=Math.round(f*100)+'%';$('pick').hidden=mode!==2
+goal=a.s
+if(mode===1){goal={};for(let key of ['m','sd','b'])goal[key]=Array.from({length:key==='b'?5:3},(_,k)=>{let ar=items.map(i=>i.s[key][k]).filter(v=>v!=null);return key==='b'?ar.length?rgb.map(j=>ar.reduce((s,x)=>s+x[j],0)/ar.length):null:ar.reduce((s,x)=>s+x,0)/ar.length})}
+out.width=b.c.width;out.height=b.c.height;let ctx=out.getContext('2d');ctx.drawImage(b.c,0,0);let data=ctx.getImageData(0,0,out.width,out.height),d=data.data,scale=rgb.map(k=>Math.min(1.35,Math.max(.75,goal.sd[k]/(b.s.sd[k]||1))))
+for(let i=0;i<d.length;i+=4){if(!d[i+3])continue
+if(mode===2){let best=1,hit;for(let [x,y] of pairs){let r=((d[i]-y[0])**2+(d[i+1]-y[1])**2+(d[i+2]-y[2])**2)/3600;if(r<best){best=r;hit=[x,y]}}
+if(hit)for(let k=0;k<3;k++)d[i+k]+=f*(1-best)**2*(hit[0][k]-hit[1][k])}
+else for(let k=0;k<3;k++)d[i+k]+=f*((d[i+k]-b.s.m[k])*scale[k]+goal.m[k]-d[i+k])}
+ctx.putImageData(data,0,0)
+$('palette').innerHTML=[goal.b,stats(out).b].map(row=>row.map(c=>'<span style="background:'+(c?css(c):'transparent')+'"></span>').join('')).join('<br>')
+$('pairs').innerHTML=pairs.map(([x,y])=>'<span style="color:'+css(y)+'">●</span> → <span style="color:'+css(x)+'">●</span>　').join('')
+draw()}
+function center(p){return mean(p[2],p[3])}
+
+const fresh=()=>({k:1,x:0,y:0}),cams={ca:fresh(),cb:fresh(),both:fresh()},key=id=>idx('view')?'both':id
+function home(id){cams[key(id)]=fresh();draw()}
+function magnify(id,f,u=$(id).clientWidth/2,v=$(id).clientHeight/2){
+let m=cams[key(id)],k=Math.max(1,Math.min(16,m.k*f)),r=k/m.k
+m.x=u+(m.x-u)*r;m.y=v+(m.y-v)*r;m.k=k;draw()}
+$('shapeDots').onchange=()=>{$('dots').checked=$('shapeDots').checked;draw()}
+function draw(){
+$('shapeDots').checked=$('dots').checked
+if(!A())return
+if(idx('tool')>=1&&idx('tool')<=3)$('dotNote').textContent=!B()?.p.length?'기준점 탭에서 비교 그림에 점을 먼저 찍어 주세요.':'점과 선은 형태를 따라 움직여요. 점만 옮기려면 기준점 탭을 사용하세요.'
+;torsoPanel()
+$('refInfo').textContent='기준  ·  '+A().name+'　 /　기준점 '+A().p.length+'개　 /　기준 저장으로 그림과 점을 함께 보관하세요.'
+
+let v=idx('view'),z=idx('zoom'),a=A(),b=B(),ok=[a,b].filter(Boolean).every(o=>o.p.length>=(z===3?6:4))
+$('right').hidden=!b||!!v;$('blend').hidden=v!==1
+if(!ok)z=0
+function paint(id,o,top=false){
+let c=$(id),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight
+if(!top){c.width=w*2;c.height=h*2}
+let p=o.p,s=Math.min(w/o.c.width,h/o.c.height)*.96,x=(w-s*o.c.width)/2,y=(h-s*o.c.height)/2
+if(z){let r=z===3?(drag?.shoulder&&drag.o===o?drag.anchor:shoulderCenter(p)):center(p);s=z===3?Math.min(w*.79,h*.61)/Math.max(1,dist(p[4],p[5])):Math.min(w*(z===2?.82:.41),h*(z===2?.76:.26))/Math.max(1,dist(p[0],p[1]));x=w/2-r[0]*s;y=h*[0,.21,.55,.43][z]-r[1]*s}
+let m=cams[key(id)]
+m.x=Math.max(w*(1-m.k),Math.min(0,m.x));m.y=Math.max(h*(1-m.k),Math.min(0,m.y))
+s*=m.k;x=x*m.k+m.x;y=y*m.k+m.y;$(id+'Pct').textContent=Math.round(m.k*100)+'%'
+if(raw&&o===b&&o.original&&o.original.height!==o.c.height){s=Math.min(w/o.original.width,h/o.original.height)*.96;x=(w-s*o.original.width)/2;y=(h-s*o.original.height)/2}
+o.tr=[s,x,y];g.save();g.setTransform(2*s,0,0,2*s,2*x,2*y)
+if(top&&!raw){if(v===2)g.globalCompositeOperation='difference';else g.globalAlpha=$('opacity').value/100}
+g.drawImage(o===b?(raw?(o.original||o.c):out):o.c,0,0)
+if(o===b&&!raw&&!v&&$('showPaint').checked&&!(drag?.edit&&drag.n<4)){
+g.globalAlpha=+$('maskAlpha').value/100
+paintMask(g,drag?.coverage||b.coverage,out.width,out.height)}
+if(o===b&&selectionLine&&!raw&&!v&&idx('tool')>=4){g.globalAlpha=1;g.drawImage(selectionLine,0,0)
+if(selectionMask===fullArea){g.save();g.setTransform(2,0,0,2,0,0);g.lineWidth=2;g.strokeStyle='#392413';g.strokeRect(x,y,s*out.width,s*out.height);g.setLineDash([6,4]);g.strokeStyle='#ffce59';g.strokeRect(x,y,s*out.width,s*out.height);g.restore()}}
+if(!raw&&(!v||top))drawGridLines(g,x,y,s*o.c.width,s*o.c.height)
+if(o===b&&selecting()&&!raw){g.globalAlpha=1;previewArea(g,s,x,y)}
+g.restore()
+if($('dots').checked&&(!editing()||idx('tool')<=3)&&!raw){
+if(o===b&&drag?.edit&&drag.points)p=drag.points;g.setTransform(2,0,0,2,0,0);g.strokeStyle=o===a?'#63efdc':'#ffaf84';g.lineWidth=1.6
+for(let [i,j] of [[0,1],[2,3],[4,5],[8,9]])if(p[j]&&!(i===4&&p.shoulder)){g.beginPath();g.moveTo(x+s*p[i][0],y+s*p[i][1]);g.lineTo(x+s*p[j][0],y+s*p[j][1]);g.stroke()}
+if(p.length>=6){
+let mid=shoulderCenter(p)
+if(p.shoulder){
+g.beginPath();g.moveTo(x+s*p[4][0],y+s*p[4][1]);g.lineTo(x+s*mid[0],y+s*mid[1]);g.lineTo(x+s*p[5][0],y+s*p[5][1]);g.stroke()}
+torsoMark(g,mid,x,y,s,p.shoulder?'#ffb6df':'#ade9e0',p.shoulder?'어깨 중앙 · 수동':'어깨 중앙')
+if(p.length>=8){g.beginPath();g.moveTo(x+s*mid[0],y+s*mid[1]);g.lineTo(x+s*p[7][0],y+s*p[7][1]);g.stroke()
+let info=torsoData(a,o===b?{p}:b)
+if(o===b&&info&&!v)torsoMark(g,[p[7][0],info.target],x,y,s,'#ffcc66','목표 허리',true)}}
+p.forEach(([u,t],i)=>{g.beginPath();g.arc(x+s*u,y+s*t,5,0,7);g.fillStyle='#182023';g.fill();g.stroke();g.fillStyle=g.strokeStyle;g.fillText(i+1,x+s*u+6,y+s*t-6)})}}
+paint('ca',v&&raw&&b?b:a);if(!b){$('guide').textContent=(names[a.p.length]?'다음 점은 '+names[a.p.length]+' · ':'기준점 10개 완료 · ')+'기준 저장을 누르거나 비교 그림을 추가하세요.';return}if(!v||!raw)paint(v?'ca':'cb',b,!!v)
+$('guide').textContent=v?'나란히 보기로 돌아가면 그림 선택과 기준점 편집이 가능해요.':idx('mode')===2?(pending?'비교 그림에서 대응하는 색을 찍으세요.':'기준 그림에서 색을 찍으세요.'):(active===a?'기준':'비교')+' 그림 · '+(names[active.p.length]?'다음 점은 '+names[active.p.length]:'10개 점을 확인하고 위치를 조정하세요.')+(idx('zoom')&&!ok?'　정렬에 필요한 점이 부족해 전체로 표시합니다.':'')
+if(selecting())$('areaState').textContent=selectionMask?selectionMask===fullArea?'이미지 전체 선택됨 · '+out.width+' × '+out.height+' px':'노란 경계 안쪽 선택됨':'아직 선택한 영역이 없어요.';refreshRing();if(!inlineArea&&idx('tool')>=5)showColors();if(editing())$('guide').textContent=inlineArea?$('areaNote').textContent:$('help').textContent;buttons();report()}
+function report(){let a=A(),b=B(),rows=[],hints=[]
+function line(n,x,y,up,down){rows.push('<div>'+n+'<em>'+x.toFixed(1)+' → '+y.toFixed(1)+'</em></div>');if(Math.abs(y-x)>2)hints.push([Math.abs(y-x),n+' '+(y>x?up:down)])}
+let n=Math.min(a.p.length,b.p.length),P=[a.p,b.p]
+function measure(name,fn,u,d){line(name,...P.map(p=>100*fn(p)/Math.max(1,dist(p[0],p[1]))),u,d)}
+if(n>=4){measure('눈 간격',p=>dist(p[2],p[3]),'을 좁혀 보세요.','을 넓혀 보세요.');measure('눈에서 턱까지',p=>dist(center(p),p[1]),'거리가 길어요. 턱을 올려 보세요.','거리가 짧아요. 턱을 내려 보세요.')}
+if(n>=10)measure('허리너비',p=>dist(p[8],p[9]),'를 줄여 보세요.','를 늘려 보세요.')
+if(n>=6)measure('턱에서 어깨까지',p=>shoulderCenter(p)[1]-p[1][1],'거리가 길어요. 고개 각도도 확인하세요.','거리가 짧아요. 고개 각도도 확인하세요.')
+if(n>=6)measure('어깨 폭',p=>dist(p[4],p[5]),'을 줄이거나 머리를 키워 보세요.','을 늘리거나 머리를 줄여 보세요.')
+if(torsoData(a,b))measure('상체 세로 길이',p=>p[7][1]-shoulderCenter(p)[1],'를 줄여 보세요.','를 늘려 보세요.')
+if(n>=7)measure('입에서 턱까지',p=>dist(p[6],p[1]),'거리가 길어요. 입을 내려 보세요.','거리가 짧아요. 입을 올려 보세요.')
+for(let [k,t] of [['sd','명암 대비'],['edge','경계 선명도']]){let [x,y]=[a,b].map(o=>k==='sd'?o.s.sd.reduce((s,v)=>s+v)/3:o.s.edge);rows.push('<div>'+t+'<em>'+x.toFixed(1)+' → '+y.toFixed(1)+'</em></div>');if(Math.abs(y-x)>x*.15)hints.push([1,t+(y>x?'가 더 높아요.':'가 더 낮아요.')+' 배경과 해상도도 확인하세요.'])}
+$('report').innerHTML=rows.join('')
+let diff=o=>o.s.m[0]-o.s.m[2],delta=diff(b)-diff(a)
+$('tips').innerHTML=(Math.abs(delta)>4?'<p>비교 그림의 전체 색이 더 '+(delta>0?'붉어요.':'푸른 편이에요.')+' 피부와 옷을 따로 찍어 확인하세요.</p>':'')+(n<8?'<p>상체 비교는 양쪽에 8번 허리띠까지 찍어 주세요.</p>':'')+hints.sort((a,b)=>b[0]-a[0]).map(t=>'<p>• '+t[1].replace(' 을','을')+'</p>').join('')+(n>=7&&!hints.length?'측정한 비율과 대비에서 큰 차이가 없어요.':'')}
+for(let id of ['ca','cb']){let c=$(id),pos=(o,e)=>{let [s,x,y]=o.tr;return [(e.offsetX-x)/s,(e.offsetY-y)/s].map((v,i)=>Math.max(0,Math.min(v,(i?o.c.height:o.c.width)-1)))}
+
+c.addEventListener('wheel',e=>{e.preventDefault();if(!drag)magnify(id,Math.exp(-Math.sign(e.deltaY)*.22),e.offsetX,e.offsetY)},{passive:false})
+c.onpointerdown=e=>{
+if(raw||drag||e.button!==0)return
+let o=id==='ca'?A():B(),t=pos(o,e),m=cams[key(id)]
+if(selecting()&&id==='cb'&&!e.shiftKey)return beginArea(e,c,t,o)
+if(inlineArea&&id==='ca'&&!e.shiftKey)return
+if(editing()&&!e.shiftKey&&idx('tool')===6&&sample.length<2){
+let [scale,x,y]=o.tr
+if(e.offsetX>=x&&e.offsetY>=y&&e.offsetX<x+scale*o.c.width&&e.offsetY<y+scale*o.c.height)takeColor(o,t)
+return}
+if(editing()&&id==='cb'&&!e.shiftKey){
+if(idx('tool')>=4){
+let l=ensureLayers(o)
+if(!l.visible||!l.alpha){$('layerInfo').textContent='숨긴 레이어에는 칠할 수 없어요. ● 표시와 불투명도를 확인하세요.';return}
+if(+$('power').value){alert('전체 색감 미리보기를 먼저 적용하거나 강도를 0으로 돌려 주세요.');return}}
+if(idx('tool')===5&&(!o.clean||+$('power').value)){showColors();return}
+let [s,x,y]=o.tr;if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return
+startEdit(e,c,t);return}
+if(!idx('view'))active=o
+let i=!editing()&&!idx('view')&&idx('mode')!==2&&$('dots').checked?o.p.findIndex(p=>dist(t,p)*o.tr[0]<12):-1
+let shoulder=!editing()&&!idx('view')&&idx('mode')!==2&&$('dots').checked&&o.p.length>=6&&dist(t,shoulderCenter(o.p))*o.tr[0]<13&&(i<0||dist(t,shoulderCenter(o.p))<dist(t,o.p[i]))
+drag={shoulder,anchor:shoulder?shoulderCenter(o.p).slice():null,id:e.pointerId,i,o,c,m,x:e.clientX,y:e.clientY,left:m.x,top:m.y}
+c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{
+if(id==='cb'&&selecting()){
+let t=pos(B(),e)
+if(drag?.area&&drag.id===e.pointerId){if(idx('areaType')===0)pathPts[1]=t;else if(dist(t,pathPts.at(-1))*B().tr[0]>=1)pathPts.push(t);draw();return}
+if(!drag&&pathPts.length&&idx('areaType')===2){hoverPt=t;draw();return}}
+if(id==='cb'&&editing()&&!selecting()&&!(idx('tool')===6&&sample.length<2))ring(e)
+let d=drag;if(!d||d.id!==e.pointerId)return
+if(d.edit)return stroke(d,pos(d.o,e))
+let dx=e.clientX-d.x,dy=e.clientY-d.y
+if(!d.moved&&Math.hypot(dx,dy)<4)return
+d.moved=true
+if(d.shoulder)d.o.p.shoulder=pos(d.o,e)
+else if(d.i>=0)d.o.p[d.i]=pos(d.o,e)
+else{c.style.cursor='grabbing';d.m.x=d.left+dx;d.m.y=d.top+dy}
+draw()}
+c.onpointercancel=c.onlostpointercapture=e=>{if(drag?.id===e.pointerId){let was=drag.edit;if(drag.area){cancelOutline();draw()}drag=null;if(was)update()};c.style.cursor='crosshair'}
+c.onpointerup=e=>{
+let d=drag;if(!d||d.id!==e.pointerId)return
+drag=null;c.style.cursor='crosshair'
+if(d.area){let t=pos(d.o,e);if(idx('areaType')===0)pathPts[1]=t;else pathPts.push(t);if(pathPts.length<3&&idx('areaType')===1){cancelOutline();draw()}else closeOutline();return}
+if(d.edit){stroke(d,pos(d.o,e));if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work);else update();return}
+if(d.shoulder||editing()||d.moved||idx('view')||d.i>=0)return draw()
+let o=d.o,t=pos(o,e),[s,x,y]=o.tr
+if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return draw()
+if(idx('mode')===2){let d=o.c.getContext('2d').getImageData(...t,1,1).data;if(!d[3])return;let col=Array.from(d.slice(0,3));if(o===A())pending=col;else if(pending){pairs.push([pending,col]);pending=null}update();return}
+
+if(o.p.length<10){$('dots').checked=true;o.p.push(t)}draw()}}
+$('mark').onclick=()=>{if(!active)return;if(confirm((active===A()?'기준':'비교')+' 그림의 점을 지울까요?')){active.p=[];$('view').selectedIndex=0;$('zoom').selectedIndex=0;$('dots').checked=true;draw()}}
+$('undo').onclick=()=>{active?.p.pop();if(active&&active.p.length<6)delete active.p.shoulder;draw()}
+$('swap').onclick=()=>{if(B()){let i=idx('aa');$('aa').selectedIndex=idx('bb');$('bb').selectedIndex=i;reset()}}
+for(let id of ['aa','bb'])$(id).onchange=()=>{if(A()===B())$(id==='aa'?'bb':'aa').selectedIndex=(idx(id)+1)%items.length;reset()}
+$('drop').onclick=()=>{pending=null;pairs=[];update()}
+$('mode').onchange=()=>{$('view').selectedIndex=0;update()}
+$('power').onchange=update;$('power').oninput=()=>$('num').value=$('power').value+'%'
+$('zoom').oninput=()=>{for(let k in cams)cams[k]=fresh();draw()};for(let id of ['view','opacity','dots'])$(id).oninput=draw
+onresize=draw
+let previousTool=0,spaceHeld=false,mouseHeld=false
+function syncPreview(){
+let next=(spaceHeld||mouseHeld)&&!!B()
+if(next===raw)return
+raw=next;$('originalFlag').hidden=!raw;document.body.classList.toggle('preview',raw);draw()}
+$('before').onpointerdown=e=>{if(!drag&&B()){mouseHeld=true;$('before').setPointerCapture(e.pointerId);syncPreview()}}
+onpointerup=onpointercancel=()=>{mouseHeld=false;syncPreview()}
+onblur=()=>{mouseHeld=false;spaceHeld=false;syncPreview()}
+window.addEventListener('keyup',e=>{if(e.code==='Space'||e.key===' '){spaceHeld=false;syncPreview()}})
+function toggleErase(){
+let was=idx('tool'),to=was===5?previousTool:5
+if(was!==5)previousTool=was
+let z=idx('zoom')
+$('tool').selectedIndex=to;$('tool').onchange()
+$('zoom').selectedIndex=z;draw()}
+
+$('save').onclick=()=>{let name=B().name.replace(/\.[^.]+$/,'')+'_보정.png';out.toBlob(b=>{let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})}
+const editing=()=>!!B()&&idx('tool')>0&&!idx('view'),copyPts=p=>mapPoints(p,t=>t.slice())
+function buttons(){
+let b=B();if(!b)return
+$('back').disabled=!b.past?.length;$('forward').disabled=!b.next?.length
+$('history').textContent='이 그림에서 되돌릴 수 있는 작업 '+(b.past?.length||0)+'개 · Ctrl+Z / Ctrl+Y'
+}
+$('stack').onchange=()=>{$('stackHint').textContent=$('stack').checked?'마우스를 떼고 다시 칠할 때마다 효과가 더해져요.':'같은 설정으로 덧칠하면 가장 강하게 칠한 만큼만 적용돼요.'}
+let fullArea=null,selectionMask=null,selectionLine=null
+function unselectPaint(){
+fullArea=null;selectionMask=null;selectionLine=null
+$('selectionStatus').hidden=true;$('fillArea').disabled=true;$('releaseArea').disabled=true}
+function selectPaint(i){
+let b=B();if(!b||drag||raw)return
+let layer=b.layers[i??b.sel],mask=layer?.coverage
+if(!mask?.some(Boolean)){alert('이 레이어에 칠한 곳이 없어요. 기존 선택은 그대로 유지됩니다.');return}
+setArea(mask,layer.name)}
+let pathPts=[],hoverPt=null,oldArea=null
+let inlineArea=false
+function inlineUI(v){
+inlineArea=v
+$('areaPanel').hidden=!v&&idx('tool')!==7
+$('brush').hidden=v||!idx('tool')||idx('tool')===7
+$('paintArea').textContent=v?'선택 취소 · Esc':'색상 보정으로 이동 →'
+for(let i=0;i<4;i++)$('quick'+i).className=v&&idx('areaType')===i?'selected':''}
+function returnToBrush(){
+cancelOutline();inlineUI(false)
+if(idx('tool')===4)$('help').textContent='색상·채도·밝기·온도를 정하고 오른쪽 그림에 칠하세요.'
+draw()}
+function startArea(mode){
+if(!B()||drag||raw)return
+cancelOutline();$('areaType').selectedIndex=mode
+let n=idx('tool'),z=idx('zoom')
+$('view').selectedIndex=0
+if(n>=4&&n<=6){inlineUI(true);$('ring').hidden=true;guideArea()}
+else chooseTool(7)
+$('zoom').selectedIndex=z;draw()}
+for(let i=0;i<4;i++)$('quick'+i).onclick=()=>startArea(i)
+const selecting=()=>(inlineArea||idx('tool')===7)&&!idx('view')
+const toolNames=['사각형','자유 올가미','다각형 올가미','마법봉']
+function guideArea(){
+let mode=idx('areaType')
+$('wandOptions').hidden=mode!==3
+$('polyOptions').hidden=mode!==2
+$('areaNote').textContent=['오른쪽 그림에서 대각선으로 드래그하세요.','원하는 부분을 감싸듯 그린 뒤 놓으세요.','모서리를 차례로 찍고 첫 점을 다시 누르거나 Enter로 닫으세요. Backspace는 한 점 취소, Esc는 그리기 취소예요.','오른쪽 그림에서 색을 클릭하세요. 허용치를 높이면 더 넓은 색 범위가 잡혀요.'][mode]
+$('help').textContent=$('areaNote').textContent}
+function cancelOutline(){pathPts=[];hoverPt=null}
+function selectFullImage(){
+let b=B();if(!b||drag||raw)return
+let z=idx('zoom')
+cancelOutline()
+if(inlineArea)returnToBrush()
+if(idx('tool')<4)chooseTool(7)
+$('view').selectedIndex=0;$('zoom').selectedIndex=z
+oldArea={mask:selectionMask}
+setArea(new Uint8Array(b.c.width*b.c.height).fill(255),'이미지 전체')
+}
+$('allImage').onclick=$('allPaint').onclick=selectFullImage
+function setArea(mask,name){
+let b=B();if(!b)return
+if(!mask?.some(Boolean)){unselectPaint();draw();return}
+let layer={name}
+selectionMask=mask.slice();fullArea=mask.every(Boolean)?selectionMask:null
+let w=b.c.width,h=b.c.height
+selectionLine=canvas();selectionLine.width=w;selectionLine.height=h
+let g=selectionLine.getContext('2d'),patch=g.getImageData(0,0,w,h),pixels=patch.data
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+let p=y*w+x
+if(!mask[p]||(x&&y&&x<w-1&&y<h-1&&mask[p-1]&&mask[p+1]&&mask[p-w]&&mask[p+w]))continue
+let dark=((x+y)>>2)&1
+for(let z of [p,x+1<w?p+1:p,y+1<h?p+w:p]){
+pixels[z*4]=dark?48:255;pixels[z*4+1]=dark?31:207;pixels[z*4+2]=dark?18:65;pixels[z*4+3]=255}}
+g.putImageData(patch,0,0)
+$('selectionStatus').hidden=false
+$('selectionStatus').textContent='선택 중 · '+layer.name+'　색상 브러시와 지우개는 노란 경계 안에서만 작동해요.'
+$('fillArea').disabled=false;$('releaseArea').disabled=false;draw()
+}
+const combinationKey='gyeopbit.selection.combine.v1'
+function restoreCombination(){
+try{
+let saved=localStorage.getItem(combinationKey)
+if(saved!==null&&/^[0-3]$/.test(saved)){
+$('combine').selectedIndex=Number(saved)
+$('combineHint').textContent='마지막 선택 방식을 불러왔어요.'
+}
+}catch{$('combineHint').textContent='브라우저 저장이 차단되어 이 창에서만 유지돼요.'}}
+$('combine').onchange=()=>{
+try{localStorage.setItem(combinationKey,String(idx('combine')))
+$('combineHint').textContent='이 브라우저에 선택 방식을 저장했어요.'}
+catch{$('combineHint').textContent='브라우저 저장이 차단되어 이 창에서만 유지돼요.'}}
+restoreCombination()
+function mergeArea(mask){
+let op=idx('combine'),prev=selectionMask
+if(prev&&op)for(let i=0;i<mask.length;i++)mask[i]=op===1?mask[i]||prev[i]:op===2?(mask[i]?0:prev[i]):prev[i]&&mask[i]
+oldArea={mask:prev}
+setArea(mask,toolNames[idx('areaType')]);if(inlineArea)returnToBrush()}
+function outlinePoints(){
+if(idx('areaType')!==0||pathPts.length<2)return pathPts
+let [[x,y],[r,b]]=pathPts;return [[x,y],[r,y],[r,b],[x,b]]}
+function closeOutline(){
+let pts=outlinePoints()
+if(pts.length<3)return
+let w=B().c.width,h=B().c.height,mask=new Uint8Array(w*h)
+let rows=new Map()
+for(let i=0;i<pts.length;i++){
+let [x,y]=pts[i],[u,v]=pts[(i+1)%pts.length]
+if(y===v)continue
+let start=Math.max(0,Math.ceil(Math.min(y,v)-.5)),end=Math.min(h,Math.ceil(Math.max(y,v)-.5))
+for(let r=start;r<end;r++){
+if(!rows.has(r))rows.set(r,[])
+rows.get(r).push(x+(r+.5-y)*(u-x)/(v-y))}}
+for(let [r,xs] of rows){xs.sort((a,b)=>a-b)
+for(let j=1;j<xs.length;j+=2)mask.fill(255,r*w+Math.max(0,Math.ceil(xs[j-1]-.5)),r*w+Math.min(w,Math.ceil(xs[j]-.5)))}
+cancelOutline();if(mask.some(Boolean))mergeArea(mask);else draw()}
+function wandAt(t){
+let w=out.width,h=out.height,n=w*h,seed=Math.floor(t[1])*w+Math.floor(t[0]),data=out.getContext('2d').getImageData(0,0,w,h).data
+let tol=3*Number($('tolerance').value)**2,mask=new Uint8Array(n),j=seed*4
+if(!data[j+3]){$('areaNote').textContent='투명한 곳이에요. 색이 있는 곳을 찍어 주세요.';return}
+guideArea()
+function matches(i){let k=i*4;return data[k+3]&&((data[k]-data[j])**2+(data[k+1]-data[j+1])**2+(data[k+2]-data[j+2])**2<=tol)}
+if($('linked').checked){
+let q=new Uint32Array(n),head=0,tail=0,seen=new Uint8Array(n)
+function push(i){if(seen[i])return;seen[i]=1;if(matches(i)){mask[i]=255;q[tail++]=i}}
+push(seed)
+while(head<tail){let i=q[head++];if(i%w)push(i-1);if(i%w!==w-1)push(i+1);if(i>=w)push(i-w);if(i+w<n)push(i+w)}
+}else for(let i=0;i<n;i++)if(matches(i))mask[i]=255
+mergeArea(mask)}
+function beginArea(e,c,t,o){
+let [s,x,y]=o.tr
+if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return
+let type=idx('areaType')
+if(type===3)return wandAt(t)
+if(type===2){
+if(pathPts.length>=3&&dist(t,pathPts[0])*s<10)return closeOutline()
+if(!pathPts.length||dist(t,pathPts.at(-1))*s>2)pathPts.push(t)
+hoverPt=null;draw();return}
+drag={area:true,id:e.pointerId,c,o};pathPts=[t];c.setPointerCapture(e.pointerId);draw()}
+function previewArea(g,s,x,y){
+if(!pathPts.length)return
+let pts=outlinePoints().slice();if(hoverPt)pts.push(hoverPt)
+g.save();g.setTransform(2,0,0,2,2*x,2*y);g.beginPath()
+pts.forEach(([a,b],i)=>i?g.lineTo(a*s,b*s):g.moveTo(a*s,b*s))
+if(idx('areaType')===0)g.closePath()
+g.fillStyle='#ffc85425';g.fill();g.lineWidth=3;g.strokeStyle='#201a19';g.stroke()
+g.lineWidth=1.6;g.strokeStyle='#ffce59';g.setLineDash([5,3]);g.stroke()
+if(idx('areaType')===2)pathPts.forEach(([a,b],i)=>{g.beginPath();g.arc(a*s,b*s,i?3:6,0,7);g.fillStyle=i?'white':'#ffd35d';g.fill()})
+g.restore()}
+$('areaTab').onclick=()=>chooseTool(7)
+$('areaType').onchange=()=>{if(inlineArea)inlineUI(true);cancelOutline();guideArea();draw()}
+$('tolerance').oninput=()=>$('tolVal').value=$('tolerance').value
+$('finishPoly').onclick=closeOutline
+$('undoArea').onclick=()=>{if(pathPts.length){pathPts.pop();hoverPt=null;draw();return}
+if(oldArea){let mask=oldArea.mask;oldArea={mask:selectionMask};setArea(mask,'이전 선택')}}
+$('clearArea').onclick=()=>{cancelOutline();if(selectionMask)oldArea={mask:selectionMask};unselectPaint();draw()}
+$('paintArea').onclick=()=>inlineArea?returnToBrush():chooseTool(lastPaint)
+$('cb').ondblclick=()=>{if(selecting()&&idx('areaType')===2)closeOutline()}
+$('selectArea').onclick=()=>selectPaint()
+$('releaseArea').onclick=()=>{if(!drag){unselectPaint();draw()}}
+$('fillArea').onclick=()=>{
+if(!selectionMask||!B()||drag||raw)return
+let b=B(),l=ensureLayers(b),n=idx('tool')
+if(n!==4&&n!==6)return alert('수동 색상이나 두 색 맞추기를 선택해 주세요.')
+if(n===6&&sample.length<2)return alert('먼저 두 그림에서 색을 찍어 주세요.')
+if(!l.visible||!l.alpha)return alert('칠할 레이어를 표시하고 불투명도를 높여 주세요.')
+if(+$('power').value)return alert('전체 색감 미리보기를 적용하거나 강도를 0으로 돌려 주세요.')
+startEdit(null,null,[0,0],true)
+let d=drag;drag=null
+if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work)
+else{update();$('layerInfo').textContent='변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
+
+function blankLayer(name){return {name,visible:true,alpha:100}}
+function ensureLayers(b){
+if(!b.layers){b.layers=[blankLayer('레이어 1')];b.sel=0;b.bottom=b.c}
+return b.layers[b.sel]}
+function selectData(b){
+let l=ensureLayers(b)
+b.coverage=l.visible&&l.alpha?l.coverage:null;b.coat=l.coat;b.clean=l.coverage?b.bottom:null}
+function clonePic(pic){let c=canvas();c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0);return c}
+function composite(b,target,x=0,y=0,w=b.c.width,h=b.c.height,working=null){
+let base=b.bottom.getContext('2d').getImageData(x,y,w,h),data=base.data
+let entries=[]
+b.layers.forEach((l,i)=>{
+let pic=working&&i===b.sel?working:l.pic
+if(pic&&l.visible&&l.alpha)entries.push([pic.getContext('2d').getImageData(x,y,w,h).data,l.alpha/100])})
+for(let j=0;j<data.length;j++){
+if(j%4===3)continue
+let v=data[j]
+for(let i=0;i<entries.length;i++)v+=(entries[i][0][j]-data[j])*entries[i][1]
+data[j]=v}
+target.getContext('2d').putImageData(base,x,y)}
+function checkpoint(b){
+b.original??=b.c;b.past??=[];b.past.push(state(b));b.next=[]
+let limit=Math.max(2,Math.min(20,Math.floor(140000000/(10*b.c.width*b.c.height))))
+if(b.past.length>limit)b.past.shift()}
+function layerUI(){
+let b=B();if(!b)return
+let l=ensureLayers(b)
+$('layerList').innerHTML=b.layers.map((row,i)=>'<div class="layerRow '+(i===b.sel?'chosen':'')+'"><button title="표시 전환" onclick="layerAction(\'toggle\','+i+')">'+(row.visible?'●':'○')+'</button><button title="Ctrl+클릭으로 칠한 영역 선택" onclick="layerClick(event,'+i+')">'+row.name.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</button><small>'+row.alpha+'%</small></div>').reverse().join('')
+$('opacityL').value=l.alpha;$('percentL').textContent=l.alpha+'%'
+$('layerInfo').textContent=!l.visible||!l.alpha?'선택한 레이어를 표시하고 불투명도를 높여 주세요.':'민트색은 선택한 레이어에 칠한 범위예요.'
+}
+function layerClick(e,i){if(e.ctrlKey||e.metaKey)selectPaint(i);else layerAction('select',i)}
+function layerAction(action,i){
+let b=B();if(!b||drag||raw)return
+let l=ensureLayers(b),next=b.layers.slice(),sel=b.sel
+if(action==='select'){b.sel=i;selectData(b);layerUI();draw();return}
+if(action==='add'){let name=prompt('새 색상 레이어 이름','레이어 '+(next.length+1));if(name===null)return;sel=next.length;next.push(blankLayer(name.trim()||'새 레이어'))}
+if(action==='rename'){let name=prompt('레이어 이름 변경',l.name);if(!name?.trim())return;next[sel]={...l,name:name.trim()}}
+if(action==='toggle')next[i]={...next[i],visible:!next[i].visible}
+if(action==='opacity'){if(l.alpha===i)return;next[sel]={...l,alpha:i}}
+if(action==='remove'){if(!confirm('선택한 색상 레이어를 삭제할까요?'))return;next.splice(sel,1);if(!next.length)next.push(blankLayer('레이어 1'));sel=Math.min(sel,next.length-1)}
+checkpoint(b);b.layers=next;b.sel=sel;selectData(b)
+if(['toggle','remove','opacity'].includes(action)){let result=clonePic(b.bottom);composite(b,result);b.c=result;b.s=stats(result)}
+layerUI();update()}
+$('opacityL').oninput=()=>$('percentL').textContent=$('opacityL').value+'%'
+$('opacityL').onchange=()=>layerAction('opacity',+$('opacityL').value)
+function allowMerge(b){
+return !b.layers?.some(l=>l.pic)||confirm('형태나 전체 색감을 적용하면 보이는 레이어는 합쳐지고 숨긴 레이어는 제외돼요. 계속할까요?')}
+
+function state(b){return {bottom:b.bottom,layers:b.layers,sel:b.sel,coverage:b.coverage,coat:b.coat,clean:b.clean,c:b.c,p:copyPts(b.p),s:b.s}}
+function clearPreview(){$('power').value=0;pairs=[];pending=null;update()}
+function commit(points,kind=0,coat=null,coverage=null,work=null){
+let b=B();if(!b)return
+let st;try{st=stats(out)}catch{update();return}
+
+if(kind<4&&!allowMerge(b)){update();return}
+endPick()
+checkpoint(b)
+if(kind>=4){
+let layer=ensureLayers(b)
+b.layers=b.layers.slice();b.layers[b.sel]={...layer,coverage,coat,pic:work}
+}else {b.layers=null;oldArea=null;unselectPaint()}
+originalPreview=null;b.c=out;b.s=st;if(points)b.p=points;out=canvas();selectData(b);layerUI();clearPreview()
+}
+function travel(reverse){
+let b=B(),from=reverse?'next':'past',to=reverse?'past':'next'
+if(drag||!b?.[from]?.length)return
+if(b.bottom!==b[from].at(-1).bottom){cancelOutline();oldArea=null;unselectPaint()}b[to].push(state(b));Object.assign(b,b[from].pop());selectData(b);layerUI();clearPreview()
+}
+$('back').onclick=()=>travel(false);$('forward').onclick=()=>travel(true)
+$('apply').onclick=()=>{if(B()&&+$('power').value&&!(idx('mode')===2&&!pairs.length))commit()}
+let lastShape=1,lastPaint=6
+function chooseTool(n){$('tool').selectedIndex=n;$('tool').onchange()}
+$('shapeTab').onclick=()=>chooseTool(lastShape)
+$('colorTab').onclick=()=>chooseTool(lastPaint)
+$('push').onclick=()=>chooseTool(1)
+$('grow').onclick=()=>chooseTool(2)
+$('shrink').onclick=()=>chooseTool(3)
+let softEdge=false
+function chooseEdge(soft){
+softEdge=soft
+$('hardTip').className=soft?'':'selected'
+$('softTip').className=soft?'selected':''
+$('tipInfo').textContent=soft?'점선 안쪽은 고르게, 바깥쪽은 점점 약하게 칠해요.':'원 끝까지 같은 강도로 칠해요. 넓은 면에 좋아요.'
+refreshRing()}
+$('hardTip').onclick=()=>chooseEdge(false)
+$('softTip').onclick=()=>chooseEdge(true)
+function syncTabs(n){
+inlineUI(false);$('quickArea').hidden=n<4||n>6;
+cancelOutline();$('areaPanel').hidden=n!==7;if(n===7)guideArea()
+$('edgeBox').hidden=n<4
+let shape=n>0&&n<=3,color=n>=4&&n<=6
+$('layers').hidden=!color;if(color)layerUI();if(shape)lastShape=n
+if(n===4||n===6)lastPaint=n
+$('paintHint').hidden=!color;$('shapeGuide').hidden=!shape;$('shapeTools').hidden=!shape;$('colorTools').hidden=!color
+$('pointHint').hidden=n!==0
+$('pointHint').textContent=idx('mode')===2?'전체 색상 선택 중 · 기준점을 찍으려면 기준점 버튼을 누르세요.':'눈과 턱, 어깨 위치를 표시해 비율을 비교하세요.'
+for(let [id,active] of [['pointMode',n===0&&idx('mode')!==2],['areaTab',n===7],['shapeTab',shape],['colorTab',color||(!n&&idx('mode')===2)],['push',n===1],['grow',n===2],['shrink',n===3],['match',n===6],['local',n===4],['erase',n===5]]){
+$(id).className=active?'selected':''
+}
+}
+$('tool').onchange=()=>{
+let n=idx('tool')
+syncTabs(n);if(n!==5)previousTool=n
+$('recommend').hidden=n!==6
+document.body.classList.toggle('erasing',n===5)
+if(n===5&&paintPower==null){paintPower=$('amount').value;$('amount').value=100;$('amount').oninput()}
+if(n!==5&&paintPower!=null){$('amount').value=paintPower;paintPower=null;$('amount').oninput()}
+$('ring').hidden=true;$('brush').hidden=!n||n===7;$('tones').hidden=n!==4;$('layerOpt').hidden=n!==4&&n!==6
+$('help').textContent=['','오른쪽 그림에서 턱이나 어깨를 원하는 방향으로 짧게 드래그하세요.','키울 부분의 중심을 클릭하세요. 반경을 넉넉하게 잡으면 자연스러워요.','줄일 부분의 중심을 클릭하세요. 한 번 클릭할 때마다 조금씩 줄어들어요.','색상·채도·밝기·온도를 정하고 오른쪽 그림에 칠하세요.'][n]
+if(n===7)guideArea();else if(n>=5)showColors();$('samples').hidden=n!==6;if(n){$('view').selectedIndex=0;$('zoom').selectedIndex=0}
+draw()}
+$('mode').addEventListener('change',()=>{$('tool').selectedIndex=0;$('tool').onchange()})
+for(let [id,label,min,max,v] of [['hue','색상',-180,180,0],['sat','채도',-100,100,0],['light','밝기',-80,80,0],['warm','온도',-80,80,10]]){
+$('tones').innerHTML+='<div>'+label+' <input type=range id='+id+' min='+min+' max='+max+' value='+v+'> <output id='+id+'V>'+v+'</output></div>'}
+for(let id of ['radius','amount','hue','sat','light','warm'])$(id).oninput=()=>$(id==='radius'?'rad':id==='amount'?'amt':id+'V').value=$(id).value+(id==='radius'?' px':id==='amount'?'%':'')
+window.addEventListener('keydown',e=>{
+if(pairDialog.open||batchDlg.open)return; if(gridShortcut(e))return; if(dlg.open){arrowMove(e);return}if(batchDlg.open)return
+if(B()&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyA'||e.key==='a'||e.key==='A')&&!e.target?.isContentEditable&&!['text','number','search','password'].includes(e.target?.type)&&e.target?.tagName!=='TEXTAREA'){
+e.preventDefault();if(!e.repeat)selectFullImage();return}
+if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!drag&&!raw&&!e.repeat&&e.code==='KeyT'&&selectionMask){e.preventDefault();$('sizeStart').onclick();return}
+if(inlineArea&&!drag&&e.key==='Escape'){e.preventDefault();returnToBrush();return}
+if(selecting()&&!drag&&pathPts.length&&['Escape','Enter','Backspace'].includes(e.key)){
+e.preventDefault();if(e.key==='Escape'){cancelOutline();draw()}else if(e.key==='Enter')closeOutline();else $('undoArea').onclick();return}
+if(selectionMask&&(e.ctrlKey||e.metaKey)&&!e.altKey&&(e.code==='KeyD'||e.key==='d'||e.key==='D')){e.preventDefault();if(!drag){$('clearArea').onclick();if(inlineArea)returnToBrush()}return}
+if(e.isComposing||e.target?.isContentEditable||['text','search','password'].includes(e.target?.type))return
+if(B()&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+let code=e.code||('Key'+String(e.key).toUpperCase())
+if(['KeyM','KeyL','KeyW'].includes(code)){
+e.preventDefault();if(!e.repeat)startArea(code==='KeyM'?0:code==='KeyW'?3:e.shiftKey?2:1);return}
+if(e.code==='Space'||e.key===' '){e.preventDefault();if(!drag&&!e.repeat){spaceHeld=true;syncPreview()}return}
+if((e.code==='Escape'||e.key==='Escape')&&pickBackup){e.preventDefault();if(!e.repeat)cancelPick();return}
+if(e.code==='KeyR'||e.key==='r'||e.key==='R'){e.preventDefault();if(!drag&&!raw&&!e.repeat)resampleColors();return}
+if(e.code==='KeyE'||e.key==='e'||e.key==='E'){e.preventDefault();if(!drag&&!raw&&!e.repeat)toggleErase();return}}
+if(raw)return
+if(drag)return
+if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();travel(e.shiftKey||e.key.toLowerCase()==='y')}
+brushKey(e)})
+const overlay=canvas()
+let displayed=null,rect=null
+function paintMask(g,mask,w,h){
+if(!mask)return
+if(displayed!==mask||overlay.width!==w||overlay.height!==h){
+overlay.width=w;overlay.height=h;rect=[0,0,w,h];displayed=mask}
+if(rect){
+let [x,y,r,b]=rect,t=overlay.getContext('2d'),patch=t.getImageData(x,y,r-x,b-y),data=patch.data
+for(let j=y,p=0;j<b;j++)for(let i=x;i<r;i++,p+=4){
+let m=j*w+i,v=mask[m]
+if(!v){data[p+3]=0;continue}
+let edge=!i||!j||i===w-1||j===h-1||!mask[m-1]||!mask[m+1]||!mask[m-w]||!mask[m+w]
+data[p]=edge?140:0;data[p+1]=edge?255:225;data[p+2]=edge?245:210;data[p+3]=edge?250:48+v*.53}
+t.putImageData(patch,x,y);rect=null}
+g.drawImage(overlay,0,0)}
+$('showPaint').onchange=draw
+$('maskAlpha').oninput=draw
+function brushKey(e){
+if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
+if(e.code==='KeyG'||e.key==='g'||e.key==='G'){
+if(!e.repeat){$('dots').checked=!$('dots').checked;draw()}return}
+if(e.code==='KeyQ'||e.key==='q'||e.key==='Q'){
+if(!e.repeat){$('showPaint').checked=!$('showPaint').checked;draw()}return}
+if(!editing())return
+let smaller=e.key==='['||e.code==='BracketLeft'
+if(!smaller&&e.key!==']'&&e.code!=='BracketRight')return
+e.preventDefault()
+let slider=$('radius')
+slider.value=Math.min(450,Math.max(5,Math.round(+slider.value*(smaller?.8:1.25))))
+slider.oninput();refreshRing()}
+function refreshRing(){
+$('ring').className=softEdge&&idx('tool')>=4?'soft':''
+let r=$('ring')
+if(!editing()||selecting()){r.hidden=true;return}
+if(r.hidden)return
+let size=2*B().tr[0]*$('radius').value
+r.style.width=r.style.height=size+'px'
+$('sizeTag').textContent='반경 '+$('radius').value+' px'
+$('sizeTag').style.left=(parseFloat(r.style.left)+12)+'px'
+$('sizeTag').style.top=(parseFloat(r.style.top)+16)+'px'}
+function ring(e){let r=$('ring');r.hidden=false;r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';refreshRing()}
+$('radius').addEventListener('input',refreshRing)
+$('cb').onpointerleave=()=> $('ring').hidden=true
+window.addEventListener('scroll',()=>$('ring').hidden=true)
+
+function startEdit(e,c,t,fill=false){
+let n=idx('tool'),r=+$('radius').value,w=out.width,h=out.height,ctx=out.getContext('2d')
+let left=Math.max(0,Math.floor(t[0]-2*r)),top=Math.max(0,Math.floor(t[1]-2*r)),width=Math.min(w-left,4*r+2),height=Math.min(h-top,4*r+2)
+drag={edit:true,fill,soft:softEdge,id:e?.pointerId,c,o:B(),n,r,t,last:t,f:$('amount').value/100,ctx,left,top,width,height,src:n>=4?null:ctx.getImageData(left,top,width,height).data}
+originalPreview=n>=4&&+$('power').value?ctx.getImageData(0,0,w,h):null
+if(n>=4){
+let b=B(),layer=ensureLayers(b)
+drag.source=layer.pic||b.bottom;drag.work=clonePic(drag.source)
+drag.ctx=drag.work.getContext('2d')
+drag.coverage=(!originalPreview&&B().coverage)?B().coverage.slice():new Uint8Array(w*h)
+if(displayed&&displayed===B().coverage&&!originalPreview)displayed=drag.coverage
+let prev=B().coat
+if(n===5&&prev)drag.coat={...prev,mask:prev.mask.slice()}
+if(n!==5&&!$('stack').checked){
+let key=JSON.stringify([n,...(n===6?settings():['hue','sat','light','warm'].map(id=>+$(id).value))])
+if(!originalPreview&&prev?.key===key){
+drag.coat={...prev,mask:prev.mask.slice()}
+drag.base=prev.source.getContext('2d').getImageData(0,0,w,h).data
+}else{
+let source=drag.source
+if(originalPreview){source=canvas();source.width=w;source.height=h;source.getContext('2d').putImageData(originalPreview,0,0)}
+drag.coat={key,source,mask:new Uint8Array(w*h)}
+}
+drag.mask=drag.coat.mask
+}}
+if(n===5)drag.clean=B().clean.getContext('2d').getImageData(0,0,w,h).data
+if(!fill)c.setPointerCapture(e.pointerId);stroke(drag,t)}
+function stroke(d,t){
+let {n,r,f,ctx,left,top,width,height,src}=d
+if(n>=4){tint(d,t);draw();return}
+let [cx,cy]=d.t,dx=t[0]-cx,dy=t[1]-cy,k=Math.min(f,r*.36/(Math.hypot(dx,dy)||1))
+dx*=k;dy*=k
+let gain=n===2?.22*f:n===3?-.22*f:0
+d.changed=n!==1||Math.hypot(dx,dy)>.1
+let x0=Math.max(0,Math.floor(cx-r)),y0=Math.max(0,Math.floor(cy-r)),w=Math.min(2*r+2,out.width-x0),h=Math.min(2*r+2,out.height-y0),patch=ctx.getImageData(x0,y0,w,h),buf=patch.data
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+let x=i+x0,y=j+y0,u=x-cx,v=y-cy,q=1-(u*u+v*v)/(r*r)
+if(q<=0)continue
+let sx=x-left-q*q*(n===1?dx:gain*u),sy=y-top-q*q*(n===1?dy:gain*v)
+let X=Math.floor(sx),Y=Math.floor(sy),a=sx-X,b=sy-Y,p=4*(j*w+i),alpha=0,R=0,G=0,L=0
+for(let l=0;l<4;l++){
+let xx=X+(l&1),yy=Y+(l>>1);if(xx<0||yy<0||xx>=width||yy>=height)continue
+let o=(yy*width+xx)*4,z=src[o+3]*(l&1?a:1-a)*(l>1?b:1-b)
+alpha+=z;R+=z*src[o];G+=z*src[o+1];L+=z*src[o+2]}
+buf[p+3]=alpha;buf[p]=R/alpha;buf[p+1]=G/alpha;buf[p+2]=L/alpha}
+ctx.putImageData(patch,x0,y0)
+d.points=mapPoints(d.o.p,([x,y])=>{let a=x,b=y;for(let i=0;i<12;i++){let u=a-cx,v=b-cy,q=Math.max(0,1-(u*u+v*v)/(r*r))**2;a=x+q*(n===1?dx:gain*u);b=y+q*(n===1?dy:gain*v)}return [a,b]})
+draw()}
+function tint(d,t){
+let config=d.n===6?settings():null
+let {last:[x,y],r,ctx,f}=d,dx=t[0]-x,dy=t[1]-y,len=dx*dx+dy*dy
+if(d.changed&&!len)return
+let x0=Math.max(0,Math.floor(Math.min(x,t[0])-r)),y0=Math.max(0,Math.floor(Math.min(y,t[1])-r)),w=Math.min(out.width,Math.ceil(Math.max(x,t[0])+r))-x0,h=Math.min(out.height,Math.ceil(Math.max(y,t[1])+r))-y0
+if(d.fill){x0=y0=0;w=out.width;h=out.height}
+let patch=ctx.getImageData(x0,y0,w,h),buf=patch.data,angle=$('hue').value*Math.PI/180,sat=1+$('sat').value/100,C=Math.cos(angle)*sat,S=Math.sin(angle)*sat,W=+$('warm').value,H=+$('light').value
+d.base??=ctx.getImageData(0,0,out.width,out.height).data
+d.mask??=new Uint8ClampedArray(out.width*out.height)
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+let u=i+x0-x,v=j+y0-y,l=Math.min(1,Math.max(0,(u*dx+v*dy)/(len||1))),distance=Math.hypot(u-l*dx,v-l*dy)/r,a=f*(d.soft?Math.min(1,2*(1-distance)):distance<1?1:0),p=(j*w+i)*4,m=(j+y0)*out.width+i+x0
+if(selectionMask&&!selectionMask[m])continue
+if(d.fill)a=f
+let opacity=Math.round(a*255)
+if(opacity<=d.mask[m]||!buf[p+3])continue
+d.changed=true;d.mask[m]=opacity
+let prior=d.o.coverage?.[m]||0
+if(d.n===5)d.coverage[m]=Math.round(prior*(1-a))
+else d.coverage[m]=Math.max(d.coverage[m],opacity)
+if(d.n===5&&d.coat)d.coat.mask[m]=Math.round(d.coat.mask[m]*(1-a))
+let R=d.base[4*m],G=d.base[4*m+1],B=d.base[4*m+2],Y=.299*R+.587*G+.114*B,U=R-Y,V=B-Y,red=U*C-V*S,blue=U*S+V*C
+if(d.n===6){
+let col=adjust(R,G,B,a,config)
+for(let k=0;k<3;k++)buf[p+k]=col[k]
+continue}
+if(d.n===5){for(let k=0;k<3;k++){let base=d.base[4*m+k];buf[p+k]=base+a*(d.clean[4*m+k]-base)}
+continue}
+buf[p]=R+a*(Y+red+W+H-R);buf[p+1]=G+a*(Y-(.299*red+.114*blue)/.587+H-G);buf[p+2]=B+a*(Y+blue-W+H-B)}
+if(displayed===d.coverage){
+let box=rect||[out.width,out.height,0,0]
+rect=[Math.max(0,Math.min(x0-1,box[0])),Math.max(0,Math.min(y0-1,box[1])),Math.min(out.width,Math.max(x0+w+1,box[2])),Math.min(out.height,Math.max(y0+h+1,box[3]))]}
+d.last=t;ctx.putImageData(patch,x0,y0);composite(d.o,out,x0,y0,w,h,d.work)}
+const linear=Array.from({length:256},(_,i)=>i<=10?i/3294.6:((i/255+.055)/1.055)**2.4)
+function lab(r,g,b){
+r=linear[r];g=linear[g];b=linear[b]
+let l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b)
+return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+function encode(v){return Math.round(255*Math.min(1,Math.max(0,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)))}
+function renderColor(L,A,B){
+let lo=0,hi=1,k=1,r,g,b
+for(let i=0;i<11;i++){
+let l=(L+k*(.3963377774*A+.2158037573*B))**3,m=(L-k*(.1055613458*A+.0638541728*B))**3,s=(L-k*(.0894841775*A+1.291485548*B))**3
+r=4.0767416621*l-3.3077115913*m+.2309699292*s;g=-1.2684380046*l+2.6097574011*m-.3413193965*s;b=-.0041960863*l-.7034186147*m+1.707614701*s
+if(Math.min(r,g,b)>=-1e-6&&Math.max(r,g,b)<=1.000001){if(i===0)break;lo=k}else hi=k
+k=(lo+hi)/2}
+return [encode(r),encode(g),encode(b)]}
+function settings(){return [+$('angle').value*Math.PI/180,+$('chroma').value/100,$('keepL').checked?0:+$('lift').value/100]}
+function adjust(r,g,b,t,[angle,gain,lift]){
+let [L,A,B]=lab(r,g,b),c=Math.cos(angle*t)*(1+t*gain),s=Math.sin(angle*t)*(1+t*gain)
+return renderColor(Math.max(0,Math.min(1,L+t*lift)),c*A-s*B,s*A+c*B)}
+let recommendation
+const signed=x=>(x>0?'+':'')+x
+function suggest(){
+let [L,a,b]=lab(...sample[0]),[M,u,v]=lab(...sample[1]),C=Math.hypot(a,b),D=Math.hypot(u,v)
+let angle=C<.004||D<.004?0:Math.round(Math.atan2(u*b-v*a,u*a+v*b)*180/Math.PI)
+let gain=D<.004?0:Math.round((C/D-1)*100)
+recommendation=[angle,Math.max(-100,Math.min(300,gain)),Math.round(100*(L-M)),D<.004?'비교 색이 거의 무채색이에요. 색이 있는 중간톤을 다시 찍어 주세요.':gain>300?'채도 제안은 +300%로 제한했어요.':'']
+restoreSettings()}
+function restoreSettings(){
+if(!recommendation)return
+;['angle','chroma','lift'].forEach((id,i)=>$(id).value=recommendation[i])
+$('keepL').checked=true;showColors()}
+$('restoreSettings').onclick=restoreSettings
+for(let id of ['angle','chroma','lift','keepL'])$(id).oninput=showColors
+
+let paintPower=null,sample=[],originalPreview=null
+$('match').onclick=()=>{$('tool').selectedIndex=6;$('tool').onchange()}
+$('erase').onclick=toggleErase
+let pickBackup=null
+function endPick(){pickBackup=null;$('cancelPick').hidden=true}
+function cancelPick(){
+if(!pickBackup||drag||raw)return
+let p=pickBackup;endPick()
+sample=p.sample;recommendation=p.rec
+for(let [id,v] of p.values)$(id).value=v
+$('keepL').checked=p.keep
+chooseTool(p.tool)
+previousTool=p.prev;lastPaint=p.paint;lastShape=p.shape
+$('zoom').selectedIndex=p.zoom;$('view').selectedIndex=p.view
+draw()}
+$('cancelPick').onclick=cancelPick
+function resampleColors(){
+if(!B()||drag||raw)return
+if(!pickBackup||sample.length===2)pickBackup={
+sample:sample.slice(),rec:recommendation,tool:idx('tool'),prev:previousTool,paint:lastPaint,shape:lastShape,
+view:idx('view'),zoom:idx('zoom'),keep:$('keepL').checked,
+values:['angle','chroma','lift'].map(id=>[id,$(id).value])}
+$('cancelPick').hidden=false
+let zoomIndex=idx('zoom')
+sample=[];recommendation=null
+chooseTool(6)
+$('zoom').selectedIndex=zoomIndex
+draw()}
+$('again').onclick=resampleColors
+function takeColor(o,[x,y]){
+if(o!==(sample.length?B():A()))return
+let c=o===A()?o.c:out,u=Math.floor(x),v=Math.floor(y),g=c.getContext('2d')
+if(g.getImageData(u,v,1,1).data[3]<40){$('advice').textContent='투명한 곳이에요. 그림 안쪽을 찍어 주세요.';return}
+let pixels=g.getImageData(u-2,v-2,5,5).data,cols=[[],[],[]]
+for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]>=40)for(let k=0;k<3;k++)cols[k].push(pixels[i+k])
+sample.push(cols.map(list=>list.sort((a,b)=>a-b)[Math.floor(list.length/2)]))
+if(sample.length===2)suggest()
+draw()}
+function showColors(){
+if(idx('tool')===5){
+$('help').textContent=+$('power').value?'전체 색감 미리보기를 0%로 돌린 뒤 지워 주세요.':B()?.clean?'오른쪽에서 지울 곳을 칠하세요. 강도 100%에서는 원 중앙이 부분 보정 전 색으로 돌아가요.':'지울 부분 색상이 없어요. 형태 수정이나 전체 색감 적용 전의 작업은 실행 취소로 돌아가세요.'
+return}
+if(idx('tool')!==6)return
+$('help').textContent=['① 왼쪽 기준 그림에서 원하는 색을 찍으세요.','② 오른쪽 비교 그림에서 같은 부위의 색을 찍으세요.','③ 추천값을 확인한 뒤 오른쪽 그림에 칠하세요. 브러시 안의 모든 색에 같은 조절값을 써요.'][sample.length]
+let advice='머리카락이라면 두 그림 모두 광택과 가장 어두운 그림자를 피해 중간 밝기의 굵은 가닥을 찍으세요.'
+$('adjustments').hidden=sample.length!==2
+$('values').innerHTML=''
+$('recNote').textContent='두 그림의 같은 부위를 찍으면 추천값이 여기에 표시돼요.'
+let chips=sample.length?[['기준',sample[0]]]:[]
+if(sample.length===2){
+let [a,b]=sample,f=+$('amount').value/100
+let config=settings(),[h,c,l,note]=recommendation
+chips=[['비교',b],['한 번 칠하면',adjust(...b,f,config)],['기준',a]]
+$('lift').disabled=$('keepL').checked
+$('liftV').value=$('keepL').checked?'고정':signed(+$('lift').value)
+$('angleV').value=signed(+$('angle').value)+'°'
+$('chromaV').value=signed(+$('chroma').value)+'%'
+$('values').innerHTML=['색상','채도','명도'].map((name,i)=>'<div>'+name+'<b>'+signed([h,c,l][i])+['°','%','점'][i]+'</b></div>').join('')
+$('recNote').textContent=$('keepL').checked?'명암 유지 중 · 명도 추천값은 적용되지 않아요.':'추천값은 브러시 강도 100% 기준이에요.'
+advice=note||'아래 슬라이더로 조절할 수 있어요. 현재 브러시 강도 '+$('amount').value+'%'
+}
+$('swatches').innerHTML=chips.map(([label,col])=>'<div style="display:inline-block;width:33%;font-size:11px;text-align:center"><div style="height:32px;background:'+css(col)+'"></div>'+label+'</div>').join('')
+$('advice').textContent=advice}
+$('amount').addEventListener('input',showColors)
+let tx=null,grip=null
+const dlg=$('resizeDlg'),sc=$('sizeCanvas')
+function bounds(mask,w,h){
+let x=w,y=h,X=0,Y=0
+for(let p=0;p<mask.length;p++)if(mask[p]){let i=p%w,j=Math.floor(p/w);x=Math.min(x,i);y=Math.min(y,j);X=Math.max(X,i+1);Y=Math.max(Y,j+1)}
+return {x,y,w:X-x,h:Y-y}}
+function geometry(t){
+let {x,y,w,h}=t.box,W=t.width,H=t.height
+let dw=Math.max(1,Math.round(w*t.fx)),dh=Math.max(1,Math.round(h*t.fy))
+if(t.band)return {x:0,y,w:W,h,dx:0,dy:y,dw:W,dh,W,H:H+dh-h}
+return {x,y,w,h,dx:x+Math.round((w-dw)/2)+(t.mx||0),dy:y+Math.round((h-dh)/2)+(t.my||0),dw,dh,W,H}}
+function splitParts(pic,t){
+let {x,y,w,h}=t.box,base=clonePic(pic),cut=canvas();cut.width=w;cut.height=h
+let ctx=base.getContext('2d'),src=ctx.getImageData(x,y,w,h),a=src.data,fg=cut.getContext('2d'),part=fg.getImageData(0,0,w,h)
+for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(t.mask[(y+j)*t.width+x+i]){
+let p=(j*w+i)*4
+for(let k=0;k<4;k++){part.data[p+k]=a[p+k];a[p+k]=0}}
+ctx.putImageData(src,x,y);fg.putImageData(part,0,0);return {base,cut}}
+function renderSize(g,pic,t,parts){
+let {x,y,w,h,dx,dy,dw,dh,W,H}=geometry(t)
+g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+if(t.band){
+if(y)g.drawImage(pic,0,0,W,y,0,0,W,y)
+g.drawImage(pic,0,y,w,h,0,y,w,dh)
+let rest=t.height-y-h
+if(rest)g.drawImage(pic,0,y+h,w,rest,0,y+dh,w,rest)
+}else{
+let {base,cut}=parts||splitParts(pic,t)
+g.drawImage(base,0,0);g.drawImage(cut,dx,dy,dw,dh)}}
+function sizePic(pic,t){
+if(!pic)return null
+let {W,H}=geometry(t),c=canvas();c.width=W;c.height=H
+renderSize(c.getContext('2d'),pic,t);return c}
+function sizeMask(mask,t){
+if(!mask)return null
+let {x,y,w,h,dx,dy,dw,dh,W,H}=geometry(t),res=new Uint8Array(W*H)
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+let p=j*W+i
+if(t.band){let row=j<y?j:j>=y+dh?j-dh+h:y+Math.floor((j-y+.5)*h/dh);res[p]=mask[row*W+i];continue}
+if(!t.mask[p])res[p]=mask[p]
+if(i>=dx&&i<dx+dw&&j>=dy&&j<dy+dh){
+let q=(y+Math.floor((j-dy+.5)*h/dh))*W+x+Math.floor((i-dx+.5)*w/dw)
+if(t.mask[q])res[p]=mask[q]}}
+return res}
+function sizePoint([u,v],t){
+let {x,y,w,h,dx,dy,dw,dh,W,H}=geometry(t)
+if(t.band)return [u,v<y?v:v>=y+h?v+dh-h:y+(v-y)*dh/h]
+if(!t.mask[Math.floor(v)*W+Math.floor(u)])return [u,v]
+return [Math.max(0,Math.min(W-1,dx+(u-x)*dw/w)),Math.max(0,Math.min(H-1,dy+(v-y)*dh/h))]}
+const refSize=$('sizeRef'),sizePair=$('sizePair')
+function markGuide(e){
+if(!tx||!tx.refZoom)return
+tx.guide=(e.offsetY-tx.origin)/tx.refZoom;paintSize()}
+refSize.onpointerdown=e=>{refSize.setPointerCapture(e.pointerId);markGuide(e)}
+refSize.onpointermove=e=>{if(e.buttons===1)markGuide(e)}
+$('clearLine').onclick=()=>{tx.guide=null;paintSize()}
+$('sizeAlignment').onchange=()=>{sizePair.scrollTop=0;paintSize()}
+function drawHeightLine(ctx,y,w){
+ctx.save();ctx.setTransform(2,0,0,2,0,0);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.lineWidth=3;ctx.strokeStyle='#20160ecc';ctx.stroke();ctx.setLineDash([7,4]);ctx.lineWidth=1.6;ctx.strokeStyle='#ffc45f';ctx.stroke();ctx.restore()}
+const outlineBuffer=canvas()
+function previewBorders(ctx,element,left,top,width,height){
+if($('alphaBorder').checked){
+let surface=outlineBuffer
+if(surface.width!==element.width||surface.height!==element.height){surface.width=element.width;surface.height=element.height}
+let pen=surface.getContext('2d')
+pen.save();pen.clearRect(0,0,surface.width,surface.height)
+pen.drawImage(element,0,0);pen.globalCompositeOperation='source-in'
+pen.fillStyle='#ff96d6';pen.fillRect(0,0,surface.width,surface.height);pen.restore()
+ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='destination-over'
+for(let [x,y] of [[-3,0],[3,0],[0,-3],[0,3],[2,2],[2,-2],[-2,2],[-2,-2]])ctx.drawImage(surface,x,y)
+ctx.restore()}
+if($('canvasBorder').checked){
+ctx.save();ctx.setTransform(2,0,0,2,0,0)
+ctx.beginPath();ctx.rect(0,0,element.width/2,element.height/2);ctx.rect(left,top,width,height)
+ctx.fillStyle='rgba(5,6,10,.72)';ctx.fill('evenodd')
+ctx.strokeStyle='#1b1009';ctx.lineWidth=4;ctx.strokeRect(left,top,width,height)
+ctx.strokeStyle='#ffb449';ctx.lineWidth=2.5;ctx.setLineDash([7,4]);ctx.strokeRect(left,top,width,height)
+ctx.lineWidth=1;ctx.setLineDash([]);ctx.strokeRect(left-2,top-2,width+4,height+4)
+ctx.restore()}}
+$('alphaBorder').onchange=$('canvasBorder').onchange=paintSize
+function paintSize(){
+if(!tx)return
+let {W,H,dx,dy,dw,dh,w,h}=geometry(tx),cw=sc.clientWidth,viewH=sizePair.clientHeight,ref=tx.ref.c
+if(cw<36||viewH<36)return
+let ratio=idx('sizeAlignment')===0?tx.height/ref.height:1
+let s=Math.min((cw-32)/Math.max(W,ref.width*ratio),(viewH-36)/Math.max(tx.height,ref.height*ratio)),rs=s*ratio
+let x=(cw-W*s)/2,y=18,ch=Math.max(viewH,Math.ceil(y+H*s+20))
+for(let el of [sc,refSize]){el.style.height=ch+'px';el.width=cw*2;el.height=ch*2}
+let g=sc.getContext('2d'),refG=refSize.getContext('2d')
+tx.refZoom=rs;refG.setTransform(2,0,0,2,0,0)
+refG.drawImage(ref,(cw-ref.width*rs)/2,y,ref.width*rs,ref.height*rs)
+g.setTransform(2,0,0,2,0,0);g.save();g.translate(x,y);g.scale(s,s)
+g.beginPath();g.rect(0,0,W,H);g.clip()
+if(!tx.band&&!tx.parts)tx.parts=splitParts(tx.b.c,tx)
+renderSize(g,tx.b.c,tx,tx.parts);g.restore()
+previewBorders(refG,refSize,(cw-ref.width*rs)/2,y,ref.width*rs,ref.height*rs)
+previewBorders(g,sc,x,y,W*s,H*s)
+drawGridLines(refG,(cw-ref.width*rs)/2,y,ref.width*rs,ref.height*rs)
+drawGridLines(g,x,y,W*s,H*s)
+let X=x+dx*s,Y=y+dy*s,U=dw*s,V=dh*s
+g.strokeStyle='#8df5df';g.lineWidth=1.5;g.strokeRect(X,Y,U,V)
+tx.frame={X,Y,U,V};tx.handles=[]
+for(let i of [-1,0,1])for(let j of [-1,0,1]){
+if(!i&&!j||tx.band&&(i||j!==1))continue
+let a=X+U*(i+1)/2,b=Y+V*(j+1)/2
+tx.handles.push({i,j,a,b});g.fillStyle='#15272b';g.fillRect(a-5,b-5,10,10);g.strokeRect(a-5,b-5,10,10)}
+if(tx.guide!=null){let lineY=y+tx.guide*rs;drawHeightLine(refG,lineY,cw);drawHeightLine(g,lineY,cw)}
+torsoGuide(tx,g,refG,x,y,s,(cw-ref.width*rs)/2,rs,cw)
+tx.zoom=s;tx.origin=y
+$('moveX').value=tx.mx||0;$('moveY').value=tx.my||0
+$('sizeReadout').textContent=w+' × '+h+' → '+dw+' × '+dh+' px · 전체 '+W+' × '+H+' px'+(!tx.band&&(dx<0||dy<0||dx+dw>W||dy+dh>H)?' · 화면 밖은 잘려요.':'')
+}
+function setScale(fx,fy){
+tx.fx=Math.min(3,Math.max(.1,fx));tx.fy=Math.min(3,Math.max(.1,fy))
+for(let axis of ['X','Y'])$('scale'+axis).value=$('slide'+axis).value=Math.round(100*(axis==='X'?tx.fx:tx.fy))
+paintSize()}
+function sizeMode(){
+tx.band=idx('sizeMode')===1;tx.mx=tx.my=0;$('moveBox').hidden=tx.band
+$('wideCtrl').hidden=$('ratioLine').hidden=tx.band
+$('sizeHint').textContent=tx.band?'선택한 위아래 경계 사이의 전체 폭을 조절해요. 위쪽은 고정하고 아래 그림과 캔버스 끝을 함께 옮겨요.':'상자 안은 이동, 테두리 손잡이는 크기 조절이에요. 빈자리는 투명해지고 옮긴 부분은 주변을 덮을 수 있어요.'
+setScale(1,1)}
+$('sizeMode').onchange=sizeMode;$('sizeReset').onclick=()=>setScale(1,1)
+for(let axis of ['X','Y'])for(let key of ['scale','slide']){
+let input=$(key+axis)
+input[key==='scale'?'onchange':'oninput']=()=>{
+let v=+input.value/100,lock=!tx.band&&$('ratioLock').checked
+setScale(lock||axis==='X'?v:tx.fx,lock||axis==='Y'?v:tx.fy)}}
+$('sizeStart').onclick=()=>openSize(false)
+function openSize(auto){
+if(!B())return
+let area=auto?torsoAuto(B()):selectionMask
+if(auto&&!area)return alert('허리띠 중앙을 양쪽 어깨보다 아래에 찍어 주세요.')
+if(!area||!B())return alert('오른쪽 그림에서 크기를 바꿀 부분을 먼저 선택하세요.')
+if(+$('power').value)return alert('전체 색감 미리보기 강도를 0으로 돌리거나 먼저 적용해 주세요.')
+let b=B(),width=b.c.width,height=b.c.height
+ensureLayers(b);tx={ref:A(),b,width,height,box:bounds(area,width,height),mask:area}
+$('sizeMode').selectedIndex=auto?1:0;$('ratioLock').checked=true;$('refCaption').textContent='기준 · '+A().name;$('editCaption').textContent='조절 결과 · '+b.name
+dlg.showModal();sizePair.scrollTop=0;sizeMode()}
+function movePart(x,y){
+if(!tx||tx.band)return
+tx.mx=Math.max(-tx.width*3,Math.min(tx.width*3,Math.round(x)))
+tx.my=Math.max(-tx.height*3,Math.min(tx.height*3,Math.round(y)))
+paintSize()}
+$('moveX').onchange=$('moveY').onchange=()=>movePart(+$('moveX').value, +$('moveY').value)
+$('resetMove').onclick=()=>movePart(0,0)
+function arrowMove(e){
+if(!tx||tx.band||grip||e.altKey||e.ctrlKey||e.metaKey||e.target?.tagName==='SELECT'||e.target?.tagName==='INPUT')return
+let axis={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+if(!axis)return
+e.preventDefault();let n=e.shiftKey?10:1
+movePart((tx.mx||0)+axis[0]*n,(tx.my||0)+axis[1]*n)}
+
+function insideBox(e){
+let {X,Y,U,V}=tx.frame
+return !tx.band&&e.offsetX>=X&&e.offsetX<=X+U&&e.offsetY>=Y&&e.offsetY<=Y+V}
+function nearGrip(e){return tx.handles.find(p=>Math.hypot(e.offsetX-p.a,e.offsetY-p.b)<13)}
+sc.onpointerdown=e=>{
+if(e.button!==0)return
+sc.focus({preventScroll:true})
+let h=nearGrip(e)
+if(!h||(!tx.band&&Math.hypot(e.offsetX-tx.frame.X-tx.frame.U/2,e.offsetY-tx.frame.Y-tx.frame.V/2)<Math.min(6,tx.frame.U/3,tx.frame.V/3))){
+if(!insideBox(e))return
+h={move:true,mx:tx.mx||0,my:tx.my||0};sc.style.cursor='move'}
+grip={...h,x:e.offsetX,y:e.offsetY,fx:tx.fx,fy:tx.fy,s:tx.zoom,origin:tx.origin}
+sc.setPointerCapture(e.pointerId)}
+sc.onpointermove=e=>{
+if(!grip){sc.style.cursor=nearGrip(e)?'grab':insideBox(e)?'move':'default';return}
+let {x,y,fx,fy,i,j,s}=grip
+if(grip.move)return movePart(grip.mx+(e.offsetX-x)/s,grip.my+(e.offsetY-y)/s)
+let a=fx+2*i*(e.offsetX-x)/(s*tx.box.w),b=fy+(tx.band?1:2)*j*(e.offsetY-y)/(s*tx.box.h)
+
+if(i&&j)a=b=Math.abs(a-fx)>Math.abs(b-fy)?a:b
+if(!tx.band&&(!i||!j))$('ratioLock').checked=false
+setScale(a,b)}
+sc.onlostpointercapture=sc.onpointerup=sc.onpointercancel=()=>{grip=null;paintSize()}
+dlg.onclose=()=>{tx=grip=null}
+$('cancelSize').onclick=()=>dlg.close()
+window.addEventListener('resize',()=>{if(tx)paintSize()})
+$('applySize').onclick=()=>{
+let b=tx.b,{W,H,w,h,dw,dh}=geometry(tx)
+if(w===dw&&h===dh&&!tx.mx&&!tx.my){dlg.close();return}
+let movedMask=sizeMask(tx.mask,tx)
+if(!movedMask.some(Boolean)){alert('선택한 부분이 화면 밖에 있어요. 위치를 조정해 주세요.');return}
+try{
+let next={...b,bottom:sizePic(b.bottom,tx),layers:b.layers.map(l=>({...l,pic:sizePic(l.pic,tx),coverage:sizeMask(l.coverage,tx),coat:null})),p:mapPoints(b.p,p=>sizePoint(p,tx))}
+next.c=clonePic(next.bottom);composite(next,next.c);next.s=stats(next.c)
+let mask=movedMask
+checkpoint(b);Object.assign(b,{bottom:next.bottom,layers:next.layers,p:next.p,c:next.c,s:next.s})
+selectData(b);oldArea=null;unselectPaint();cancelOutline();endPick();dlg.close();layerUI();clearPreview();setArea(mask,'크기·위치 변경')
+}catch{alert('크기를 조절하지 못했어요. 그림 크기와 선택 범위를 확인하세요.')}}
+const batchDlg=$('batchDlg')
+let batchRows=[],batchBusy=false
+function targetStats(rows){
+let result={}
+for(let k of ['m','sd'])result[k]=rgb.map(i=>rows.reduce((sum,row)=>sum+row.s[k][i],0)/rows.length)
+return result}
+function matchTone(src,s,target,f,dest){
+let c=dest||canvas();c.width=src.width;c.height=src.height
+let g=c.getContext('2d');g.drawImage(src,0,0)
+if(!target||!f)return c
+let im=g.getImageData(0,0,c.width,c.height),data=im.data
+let table=rgb.map(k=>{
+let scale=Math.min(1.35,Math.max(.75,target.sd[k]/(s.sd[k]||1)))
+return Uint8ClampedArray.from({length:256},(_,v)=>v+f*((v-s.m[k])*scale+target.m[k]-v))})
+for(let i=0;i<data.length;i+=4)if(data[i+3]){
+data[i]=table[0][data[i]];data[i+1]=table[1][data[i+1]];data[i+2]=table[2][data[i+2]]}
+g.putImageData(im,0,0);return c}
+function makeRow(name,src,s,file){
+let thumb=canvas(),factor=Math.min(1,300/src.width,410/src.height)
+thumb.width=Math.max(1,Math.round(src.width*factor));thumb.height=Math.max(1,Math.round(src.height*factor))
+thumb.getContext('2d').drawImage(src,0,0,thumb.width,thumb.height)
+return {name,src:file?null:src,file,s,thumb,checked:true,after:canvas()}}
+async function readBatchFile(file){
+let url=URL.createObjectURL(file)
+try{let im=new Image();im.src=url;await im.decode();return clonePic(im)}
+finally{URL.revokeObjectURL(url)}}
+function batchLock(v){batchBusy=v;$('batchControls').disabled=v;$('batchClose').disabled=v
+for(let r of batchRows)if(r.check)r.check.disabled=v||r.ref}
+function batchPlan(){
+let avg=idx('batchMode')===1,ref=avg?null:batchRows[idx('batchRef')]
+let rows=batchRows.filter(r=>r.checked&&r!==ref)
+return {avg,ref,rows,target:avg?(rows.length?targetStats(rows):null):ref?.s,f:+$('batchStrength').value/100}}
+function previewBatch(){
+let {avg,ref,rows,target,f}=batchPlan()
+$('batchPct').value=Math.round(f*100)+'%';$('batchRef').hidden=avg||!batchRows.length
+$('batchZip').disabled=!rows.length||!target||(avg&&rows.length<2)
+$('batchCount').textContent='저장 대상 '+rows.length+'장 · '+(avg?'선택한 그림끼리 평균 계산':'기준 그림은 저장에서 제외')
+for(let r of batchRows){
+r.ref=r===ref;r.check.disabled=r.ref||batchBusy;r.check.checked=r.checked&&!r.ref
+r.box.className=r.ref?'refCard':r.checked?'':'dimCard'
+r.tag.textContent=r.ref?'기준 그림':r.checked?'원본　→　보정':'제외'
+matchTone(r.thumb,r.s,target,r.ref||!r.checked?0:f,r.after)}
+if(batchRows.length<2)$('batchMsg').textContent='그림을 두 장 이상 추가하세요.'}
+function buildBatch(refIndex){
+let list=$('batchRef'),grid=$('batchGrid');list.innerHTML='';grid.innerHTML=''
+for(let [i,r] of batchRows.entries()){
+list.add(new Option('기준 · '+r.name,i))
+let box=r.box=document.createElement('article')
+box.innerHTML='<div class=row><input type=checkbox><b></b></div><div class=thumbs></div><small></small>'
+box.querySelector('b').textContent=r.name;box.title=r.name
+r.check=box.querySelector('input');r.check.onchange=()=>{r.checked=r.check.checked;previewBatch()}
+r.tag=box.querySelector('small');box.querySelector('.thumbs').append(r.thumb,r.after);grid.append(box)}
+list.selectedIndex=Math.max(0,refIndex);previewBatch()}
+$('batchOpen').onclick=()=>{
+if(batchDlg.open)return
+batchRows=items.map(o=>makeRow(o.name,o.c,o.s))
+$('batchMsg').textContent='';$('batchMode').selectedIndex=idx('mode')===1?1:0
+$('batchStrength').value=+$('power').value||60
+batchDlg.showModal();buildBatch(idx('aa'))}
+batchDlg.oncancel=e=>{if(batchBusy)e.preventDefault()}
+batchDlg.onclose=()=>{batchRows=[];$('batchGrid').innerHTML=''}
+$('batchClose').onclick=()=>batchDlg.close()
+async function addBatch(files){
+if(batchBusy)return
+let old=idx('batchRef'),fails=[];batchLock(true)
+try{
+for(let [i,file] of files.entries()){
+$('batchMsg').textContent='불러오는 중 '+(i+1)+' / '+files.length
+try{let c=await readBatchFile(file);batchRows.push(makeRow(file.name,c,stats(c),file))}
+catch{fails.push(file.name)}}
+buildBatch(old);$('batchMsg').textContent=fails.length?'읽지 못한 파일 · '+fails.join(', '):''}
+finally{batchLock(false)}}
+$('batchFiles').onchange=e=>{addBatch([...e.target.files]);e.target.value=''}
+$('batchMode').onchange=$('batchRef').onchange=previewBatch
+$('batchStrength').oninput=previewBatch
+for(let key of ['batchAll','batchNone'])$(key).onclick=()=>{for(let r of batchRows)r.checked=key==='batchAll';previewBatch()}
+const crcTable=Uint32Array.from({length:256},(_,v)=>{for(let j=0;j<8;j++)v=(v>>>1)^((v&1)?0xedb88320:0);return v>>>0})
+function zipPng(files){
+let chunks=[],directory=[],offset=0,length=0
+function header(n,sig){let a=new Uint8Array(n),d=new DataView(a.buffer);d.setUint32(0,sig,true);return [a,(i,x)=>d.setUint16(i,x,true),(i,x)=>d.setUint32(i,x,true)]}
+if(files.length>65535)throw Error()
+for(let {name,bytes} of files){
+let filename=new TextEncoder().encode(name),size=bytes.length,crc=0xffffffff
+for(let i=0;i<size;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255]
+crc=(crc^0xffffffff)>>>0
+let [local,u,v]=header(30,0x04034b50);u(4,20);u(6,2048);u(12,33);v(14,crc);v(18,size);v(22,size);u(26,filename.length)
+let [cd,p,q]=header(46,0x02014b50);p(4,20);cd.set(local.subarray(4),6);q(42,offset)
+chunks.push(local,filename,bytes);directory.push(cd,filename)
+offset+=30+filename.length+size;length+=46+filename.length
+if(offset+length+22>0xffffffff)throw Error()}
+let [end,u,v]=header(22,0x06054b50);u(8,files.length);u(10,files.length);v(12,length);v(16,offset)
+return new Blob([...chunks,...directory,end],{type:'application/zip'})}
+$('batchZip').onclick=async()=>{
+if(batchBusy)return
+let {rows,target,f}=batchPlan(),files=[]
+batchLock(true)
+try{
+for(let [i,row] of rows.entries()){
+$('batchMsg').textContent='보정 중 '+(i+1)+' / '+rows.length+' · '+row.name
+let c=matchTone(row.src||await readBatchFile(row.file),row.s,target,f)
+let blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'))
+let name=String(i+1).padStart(3,'0')+'_'+row.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_')+'_보정.png'
+files.push({name,bytes:new Uint8Array(await blob.arrayBuffer())});c.width=1}
+let link=document.createElement('a');link.href=URL.createObjectURL(zipPng(files));link.download='겹빛_일괄보정.zip';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+$('batchMsg').textContent=files.length+'장 ZIP 다운로드 요청 완료'}
+catch{$('batchMsg').textContent='저장하지 못했어요. 파일 수를 줄여 다시 시도하세요.'}
+finally{batchLock(false)}}
+function torsoData(a,b){
+if(!a||!b||a.p.length<8||b.p.length<8)return null
+function measure(p){
+let top=shoulderCenter(p),belt=p[7],head=dist(p[0],p[1])
+return {top,belt,head,len:belt[1]-top[1]}}
+let ref=measure(a.p),cur=measure(b.p)
+if(Math.min(ref.head,cur.head,ref.len,cur.len)<1)return null
+let length=ref.len*cur.head/ref.head
+return {ref,cur,length,target:cur.top[1]+length,diff:length-cur.len}}
+function torsoSpan(p,box){
+let part=y=>Math.max(0,Math.min(box.h,y-box.y))
+return part(p[7][1])-(p.shoulder?part(p.shoulder[1]):(part(p[4][1])+part(p[5][1]))/2)}
+function torsoAuto(b){
+let p=b.p,y=Math.ceil(Math.max(p[4][1],p[5][1],p[1][1],shoulderCenter(p)[1])),end=Math.floor(p[7][1]),w=b.c.width
+if(end<=y)return null
+let mask=new Uint8Array(w*b.c.height);mask.fill(255,y*w,end*w)
+return mask}
+function torsoDelta(n){return Math.abs(n)<.51?'목표에 도달했어요':Math.round(Math.abs(n))+'px '+(n>0?'늘리기':'줄이기')}
+function shoulderCenter(p){return p.shoulder||mean(p[4],p[5])}
+function mapPoints(p,fn){let next=p.map(fn);if(p.shoulder)next.shoulder=fn(p.shoulder);return next}
+for(let [id,get] of [['autoA',A],['autoB',B]])$(id).onclick=()=>{let o=get();if(o){delete o.p.shoulder;draw()}}
+function torsoPanel(){
+$('shoulderBox').hidden=idx('tool')!==0
+for(let [id,o,title] of [['autoA',A(),'기준'],['autoB',B(),'비교']]){
+$(id).disabled=!o?.p.shoulder
+$(id).textContent=title+(o?.p.shoulder?' · 자동 복원':' · 자동')}
+
+$('pairButtons').hidden=idx('tool')>3
+$('headFit').disabled=!pairInfo(A(),B(),0)
+$('neckFit').disabled=!pairInfo(A(),B(),1)
+$('waistFit').disabled=!pairInfo(A(),B(),8)
+$('shoulderFit').disabled=!pairInfo(A(),B(),4)
+$('eyeFit').disabled=!pairInfo(A(),B(),2)
+let b=B(),info=torsoData(A(),b)
+$('torsoGo').disabled=!info
+$('torsoGo').hidden=idx('tool')!==0
+$('torsoInfo').hidden=idx('tool')!==0
+$('torsoInfo').textContent=info?'어깨 중앙 → 허리띠 · 현재 '+Math.round(info.cur.len)+'px / 목표 '+Math.round(info.length)+'px · '+torsoDelta(info.diff):b&&b.p.length>=8&&A().p.length>=8?'정수리와 턱, 양쪽 어깨와 허리띠의 위치를 확인하세요.':'8번은 허리띠 중앙이에요. 어깨 중앙은 드래그로 조정할 수 있어요.'}
+function torsoMark(g,p,x,y,s,color,label,side=false){
+let u=x+p[0]*s,v=y+p[1]*s
+g.save();g.setTransform(2,0,0,2,0,0)
+g.beginPath();g.arc(u,v,5,0,Math.PI*2);g.fillStyle=color;g.fill();g.lineWidth=1.5;g.strokeStyle='#11151b';g.stroke()
+g.font='bold 12px sans-serif';g.textAlign=side?'right':'left';g.lineWidth=3;g.strokeText(label,u+(side?-9:9),v-7);g.fillText(label,u+(side?-9:9),v-7);g.restore()}
+function torsoGuide(t,g,r,x,y,s,rx,rs,cw){
+$('torsoCard').hidden=!t.band
+if(!t.band)return
+let info=torsoData(t.ref,t.b)
+$('fitTorso').disabled=true
+if(!info){$('torsoText').textContent='양쪽 그림에 8번 허리띠 중앙까지 찍으면 목표가 표시돼요.';return}
+let {ref,cur,target,diff}=info,span=torsoSpan(t.b.p,t.box)
+let waist=sizePoint(cur.belt,t),top=t.b.p.shoulder?sizePoint(t.b.p.shoulder,t):mean(sizePoint(t.b.p[4],t),sizePoint(t.b.p[5],t))
+let desired=top[1]+info.length,scale=span>0?1+diff/span:0
+let valid=span>0&&scale>=.1&&scale<=3&&t.box.y>=t.b.p[1][1]
+t.suggest=scale
+$('fitTorso').disabled=!valid
+torsoMark(r,ref.top,rx,y,rs,'#ade9e0','어깨 중앙')
+torsoMark(r,ref.belt,rx,y,rs,'#ffcc66','기준 허리')
+torsoMark(g,top,x,y,s,'#ade9e0','어깨 중앙')
+drawHeightLine(g,y+desired*s,cw)
+torsoMark(g,[waist[0],desired],x,y,s,'#ffcc66','목표 허리',true)
+torsoMark(g,waist,x,y,s,'#80ebff','현재 허리')
+$('torsoText').textContent=valid?'권장 높이 '+(scale*100).toFixed(1)+'% · '+torsoDelta(desired-waist[1]):'선택 구간을 턱 아래에서 허리띠까지 잡아 주세요.'
+}
+$('fitTorso').onclick=()=>{if(tx?.band&&!$('fitTorso').disabled)setScale(1,tx.suggest)}
+$('torsoGo').onclick=()=>openSize(true)
+let pairEdit=null
+const pairDialog=$('pairDialog')
+function upperInfo(a,b,k){
+if(!a||!b||a.p.length<6||b.p.length<6)return null
+function measures(p){
+let shoulders=shoulderCenter(p),neck=shoulders[1]-p[1][1],head=dist(p[0],p[1]),span=dist(p[4],p[5])
+return {shoulders,neck,head,span,gap:Math.min(p[4][1],p[5][1],shoulders[1])-p[1][1]}}
+let A1=measures(a.p),B1=measures(b.p),head=k===0
+if(Math.min(A1.head,B1.head,A1.span,B1.span,B1.gap,A1.neck)<3||b.p[0][1]>=b.p[1][1])return null
+let ah=head?A1.span:A1.head,bh=head?B1.span:B1.head
+let size=head?B1.head:B1.neck,refSize=head?A1.head:A1.neck,ratio=refSize/ah*bh/size
+let gap=B1.gap,chin=b.p[1],limit=head?.15:Math.min(.32,.55*gap/size)
+function anchors(p){return head?[p[0],p[1]]:[p[1],shoulderCenter(p)]}
+let t={a,b,k,size,refSize,ah,bh,gap,chin,ratio,min:1-limit,max:1+limit,upper:true,refPts:anchors(a.p),origin:anchors(b.p)}
+t.scaled=f=>t.origin.map(p=>upperMap(p,t,f))
+return t}
+function upperShift(t,f){return Math.round((f-1)*(t.k===0?t.chin[1]:t.size))}
+function upperMap([x,y],t,f){
+let [cx,cy]=t.chin,offset=upperShift(t,f),u=Math.min(1,Math.max(0,(y-cy)/t.gap))
+if(t.k===0)return [cx+(x-cx)*(1+(f-1)*(1-u*u*(3-2*u))),y<cy?cy+offset+(y-cy)*f:y+offset]
+return [x,y+offset*u]}
+function upperWarp(pic,t,f,mask){
+let w=t.b.c.width,h=t.b.c.height,[cx,cy]=t.chin,offset=upperShift(t,f),H=h+offset,cut=Math.min(h,Math.ceil(cy+t.gap)),end=cut+offset
+let dst=mask?new Uint8Array(w*H):canvas()
+if(!mask){dst.width=w;dst.height=H}
+let g=mask?null:dst.getContext('2d')
+if(mask)dst.set(pic.subarray(cut*w),end*w)
+else if(h>cut)g.drawImage(pic,0,cut,w,h-cut,0,end,w,h-cut)
+let src=mask?pic:pic.getContext('2d').getImageData(0,0,w,h).data
+let patch=mask?null:g.getImageData(0,0,w,end),buf=patch?.data
+for(let y=0;y<end;y++){
+let Y=t.k===0?(y<cy+offset?cy+(y-cy-offset)/f:y-offset):(y<cy?y:cy+(y-cy)*t.gap/(t.gap+offset))
+Y=Math.max(0,Math.min(h-1,Y))
+let u=Math.min(1,Math.max(0,(Y-cy)/t.gap)),zoom=t.k===0?1+(f-1)*(1-u*u*(3-2*u)):1
+let iy=Math.floor(Y),ay=Y-iy
+for(let x=0;x<w;x++){
+let X=cx+(x-cx)/zoom,j=y*w+x
+if(X<-.5||X>=w-.5)continue
+if(mask){dst[j]=src[Math.round(Y)*w+Math.round(X)];continue}
+X=Math.min(w-1,Math.max(0,X));let ix=Math.floor(X),ax=X-ix
+let r=0,green=0,blue=0,alpha=0
+for(let i=0;i<4;i++){
+let m=4*(Math.min(h-1,iy+(i>>1))*w+Math.min(w-1,ix+(i&1)))
+let z=src[m+3]*(i&1?ax:1-ax)*(i>1?ay:1-ay)
+r+=src[m]*z;green+=src[m+1]*z;blue+=src[m+2]*z;alpha+=z}
+buf[j*4]=r/alpha;buf[j*4+1]=green/alpha;buf[j*4+2]=blue/alpha;buf[j*4+3]=alpha}}
+if(!mask)g.putImageData(patch,0,0)
+return dst}
+$('headFit').onclick=()=>openPair(0)
+$('neckFit').onclick=()=>openPair(1)
+$('waistFit').onclick=()=>openPair(8)
+
+function pairInfo(a,b,k){
+if(k<2)return upperInfo(a,b,k)
+if(!a||!b||a.p.length<=k+1||b.p.length<=k+1)return null
+let head=o=>dist(o.p[0],o.p[1]),width=o=>dist(o.p[k],o.p[k+1])
+let size=width(b),refSize=width(a),ah=head(a),bh=head(b)
+if(Math.min(size,refSize,ah,bh)<3)return null
+let ratio=refSize/ah*bh/size,origin=b.p.slice(k,k+2),mid=mean(...origin)
+let scaled=f=>origin.map(p=>p.map((v,i)=>mid[i]+f*(v-mid[i])))
+let radius=size*(k===2?.36:.405)
+for(let p of origin)for(let [i,q] of b.p.entries())if(i!==k&&i!==k+1)radius=Math.min(radius,dist(p,q)*.79)
+if(radius<1)return null
+let limit=Math.min(k===2?.12:.18,radius*.43/size)
+let outer=limit
+for(let p of origin)for(let i=0;i<2;i++){
+let diff=p[i]-mid[i],max=(i?b.c.height:b.c.width)-1
+if(diff)outer=Math.min(outer,Math.max(0,((diff>0?max:0)-p[i])/diff))}
+return {a,b,k,size,ratio,origin,mid,scaled,radius,min:1-limit,max:1+outer,ah,bh,refSize}}
+function pairWarp(pic,t,f,mask){
+if(!pic)return null
+if(f===1)return mask?pic.slice():clonePic(pic)
+if(t.upper)return upperWarp(pic,t,f,mask)
+let w=t.b.c.width,h=t.b.c.height,dest=mask?pic.slice():clonePic(pic)
+let ctx=mask?null:dest.getContext('2d'),r=t.radius
+t.scaled(f).forEach(([cx,cy],index)=>{
+let dx=t.origin[index][0]-cx,dy=t.origin[index][1]-cy
+let x0=Math.max(0,Math.floor(cx-r)),y0=Math.max(0,Math.floor(cy-r)),x1=Math.min(w,Math.ceil(cx+r)+1),y1=Math.min(h,Math.ceil(cy+r)+1)
+let W=x1-x0,H=y1-y0
+let patch=mask?null:ctx.getImageData(x0,y0,W,H),src=mask?null:patch.data.slice(),buf=patch?.data
+for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+let d=Math.sqrt((x-cx)**2+(y-cy)**2)/r
+if(d>=1)continue
+let u=Math.max(0,(d-.34)/.66),weight=1-u*u*(3-2*u)
+let X=x+weight*dx,Y=y+weight*dy
+if(mask){let i=Math.round(X),j=Math.round(Y);dest[y*w+x]=i>=0&&i<w&&j>=0&&j<h?pic[j*w+i]:0;continue}
+let ix=Math.floor(X),iy=Math.floor(Y),ax=X-ix,ay=Y-iy
+let red=0,green=0,blue=0,alpha=0
+for(let i=0;i<4;i++){
+let px=ix+(i&1),py=iy+(i>>1)
+if(px<x0||py<y0||px>=x1||py>=y1)continue
+let j=((py-y0)*W+px-x0)*4,a=src[j+3]*(i&1?ax:1-ax)*(i>1?ay:1-ay)
+red+=a*src[j];green+=a*src[j+1];blue+=a*src[j+2];alpha+=a}
+let m=((y-y0)*W+x-x0)*4
+buf[m]=red/(alpha||1);buf[m+1]=green/(alpha||1);buf[m+2]=blue/(alpha||1);buf[m+3]=alpha}
+if(!mask)ctx.putImageData(patch,x0,y0)})
+return dest}
+function pairPreview(){
+let t=pairEdit;if(!t)return
+let f=+$('pairScale').value/100
+let modified=pairWarp(t.b.c,t,f,false)
+let range=t.upper?dist(t.b.p[0],t.b.p[1])*(t.k===0?3.5:2.6):Math.max(t.size,t.ratio*t.size)*1.95
+for(let ref of [true,false]){
+let c=$(ref?'pairA':'pairB'),w=c.clientWidth,h=c.clientHeight
+c.width=2*w;c.height=2*h
+let g=c.getContext('2d'),pic=ref?t.a.c:modified
+let points=ref?(t.refPts||t.a.p.slice(t.k,t.k+2)):t.scaled(f),center=mean(...points)
+if(t.upper){let root=ref?t.a.p[1]:upperMap(t.chin,t,f);center=[root[0],root[1]-(t.k===0?.35:.06)*dist(t.b.p[0],t.b.p[1])*(ref?t.ah/t.bh:1)]}
+let z=Math.min(w/range,h/(range*.68))*(ref?t.bh/t.ah:1)
+let x=w/2-center[0]*z,y=h/2-center[1]*z
+g.setTransform(2,0,0,2,0,0);g.drawImage(pic,x,y,pic.width*z,pic.height*z)
+if(!$('pairDots').checked)continue
+g.lineWidth=1.7;g.strokeStyle='#80efda';g.beginPath()
+points.forEach(([u,v])=>g.lineTo(x+u*z,y+v*z));g.stroke()
+for(let [u,v] of points){g.beginPath();g.arc(x+u*z,y+v*z,4,0,7);g.fillStyle='#80efda';g.fill()}
+if(!ref)for(let [u,v] of (t.upper?t.scaled(t.ratio).map(([x,y])=>[x,y+upperShift(t,f)-upperShift(t,t.ratio)]):t.scaled(t.ratio))){g.strokeStyle='#ffcb60';g.beginPath();g.arc(x+u*z,y+v*z,9,0,7);g.stroke()}}
+$('pairPct').value=(f*100).toFixed(1)+'%'
+$('pairNumbers').textContent='원래 '+t.size.toFixed(1)+' → 현재 '+(t.size*f).toFixed(1)+' / 목표 '+(t.ratio*t.size).toFixed(1)+' px'
+$('pairApply').disabled=f===1
+$('pairTip').textContent=(t.ratio<t.min||t.ratio>t.max?'목표가 조절 범위를 벗어나 권장값을 가까운 한계까지로 제한해요. ':'')+(t.k===0?'턱을 기준으로 머리 위쪽 전체를 조절해요. 가로 가장자리와 배경도 확인하세요.':t.k===1?'턱과 어깨 사이의 가로 구간 전체를 조절해요. 고개 각도와 초커 모양을 확인하세요.':t.k===8?'허리띠 양 끝 주변이 움직여요. 주머니와 팔도 확인하세요.':t.k===2?'고개가 돌아가면 눈 간격이 좁아 보여요. 눈썹과 앞머리도 함께 움직일 수 있어요.':'어깨 기울기를 유지하면서 양쪽을 움직여요. 셔츠 주름과 머리카락의 변형도 확인하세요.')}
+function openPair(k){
+if(+$('power').value)return alert('먼저 전체 색감 미리보기를 적용하거나 강도를 0으로 돌려 주세요.')
+let t=pairInfo(A(),B(),k);if(!t)return
+pairEdit=t;ensureLayers(t.b)
+$('pairTitle').textContent=({0:'머리 크기 맞추기',1:'목 길이 맞추기',2:'눈 간격 맞추기',4:'어깨너비 맞추기',8:'허리너비 맞추기'})[k]
+$('pairNote').textContent=(k===0?'어깨너비에 대한 머리 높이':k===1?'머리 높이에 대한 턱과 어깨 중앙의 세로 거리':'머리 높이에 대한 두 점 사이 거리')+'를 비교해요. 노란 원은 목표, 민트색 점은 현재 위치예요.'
+let slider=$('pairScale')
+slider.min=Math.ceil(t.min*1000)/10;slider.max=Math.floor(t.max*1000)/10;slider.value=100
+$('pairDots').checked=true;pairDialog.showModal();pairPreview()}
+$('pairScale').oninput=$('pairDots').onchange=pairPreview
+$('pairReset').onclick=()=>{$('pairScale').value=100;pairPreview()}
+$('pairFit').onclick=()=>{let s=$('pairScale');s.value=Math.max(+s.min,Math.min(+s.max,Math.round(pairEdit.ratio*1000)/10));pairPreview()}
+$('pairClose').onclick=()=>pairDialog.close()
+pairDialog.onclose=()=>pairEdit=null
+window.addEventListener('resize',()=>{if(pairDialog.open)pairPreview()})
+$('shoulderFit').onclick=()=>openPair(4)
+$('eyeFit').onclick=()=>openPair(2)
+$('pairApply').onclick=()=>{
+let t=pairEdit,b=t.b,f=+$('pairScale').value/100
+if(f===1)return
+let next={...b,bottom:pairWarp(b.bottom,t,f),layers:b.layers.map(l=>({...l,pic:pairWarp(l.pic,t,f),coverage:pairWarp(l.coverage,t,f,true),coat:null})),p:copyPts(b.p)}
+if(t.upper)next.p=mapPoints(b.p,p=>upperMap(p,t,f));else next.p.splice(t.k,2,...t.scaled(f));next.c=clonePic(next.bottom);composite(next,next.c);next.s=stats(next.c)
+checkpoint(b);Object.assign(b,{bottom:next.bottom,layers:next.layers,p:next.p,c:next.c,s:next.s})
+selectData(b);oldArea=null;unselectPaint();cancelOutline();endPick();pairDialog.close();layerUI();clearPreview()}
+function drawGridLines(ctx,x,y,w,h){
+let cross=$('crossMain').checked,grid=$('gridMain').checked
+if(!cross&&!grid)return
+ctx.save();ctx.setTransform(2,0,0,2,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'
+ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()
+function lines(f){
+let X=x+w*f,Y=y+h*f
+ctx.moveTo(X,y);ctx.lineTo(X,y+h);ctx.moveTo(x,Y);ctx.lineTo(x+w,Y)}
+function ink(size,shade,color){
+ctx.lineWidth=size+1.5;ctx.strokeStyle=shade;ctx.stroke()
+ctx.lineWidth=size;ctx.strokeStyle=color;ctx.stroke()}
+if(grid){
+let n=+$('divMain').value||4
+ctx.beginPath()
+for(let i=1;i<n;i++)if(!cross||2*i!==n)lines(i/n)
+ink(.8,'#0b142449','#e3f4ff83')}
+if(cross){
+ctx.beginPath();lines(.5);ink(1.35,'#071320bf','#57caff')
+ctx.beginPath();ctx.arc(x+w/2,y+h/2,4.5,0,2*Math.PI);ink(1.5,'#071320df','#bfeeff')}
+ctx.restore()}
+function refreshGrid(from){
+let to=from==='Main'?'Size':'Main'
+for(let prefix of ['cross','grid'])$(prefix+to).checked=$(prefix+from).checked
+$('div'+to).value=$('div'+from).value
+if(dlg.open)paintSize()
+draw()}
+for(let which of ['Main','Size']){
+for(let id of ['cross','grid','div'])$(id+which).onchange=()=>{
+if(id==='div')$('grid'+which).checked=true
+refreshGrid(which)}}
+function gridShortcut(e){
+if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||['text','password','search'].includes(e.target?.type))return false
+let name=e.code==='KeyC'?'cross':e.code==='KeyH'?'grid':''
+if(!name)return false
+e.preventDefault()
+if(!e.repeat){let el=$(name+'Main');el.checked=!el.checked;refreshGrid('Main')}
+return true}
+</script></html>
