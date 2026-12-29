@@ -418,7 +418,7 @@ function inlineUI(v){
 inlineArea=v
 $('areaPanel').hidden=!v&&idx('tool')!==7
 $('brush').hidden=v||!idx('tool')||idx('tool')===7
-$('paintArea').textContent=v?'선택 취소 · Esc':'색상 보정으로 이동 →'
+$('paintArea').textContent=v?(idx('areaType')===3?'선택 유지하고 브러시로 · Esc':'선택 취소 · Esc'):'색상 보정으로 이동 →'
 for(let i=0;i<4;i++)$('quick'+i).className=v&&idx('areaType')===i?'selected':''}
 function returnToBrush(){
 cancelOutline();inlineUI(false)
@@ -439,7 +439,7 @@ function guideArea(){
 let mode=idx('areaType')
 $('wandOptions').hidden=mode!==3
 $('polyOptions').hidden=mode!==2
-$('areaNote').textContent=['오른쪽 그림에서 대각선으로 드래그하세요.','원하는 부분을 감싸듯 그린 뒤 놓으세요.','모서리를 차례로 찍고 첫 점을 다시 누르거나 Enter로 닫으세요. Backspace는 한 점 취소, Esc는 그리기 취소예요.','오른쪽 그림에서 색을 클릭하세요. 허용치를 높이면 더 넓은 색 범위가 잡혀요.'][mode]
+$('areaNote').textContent=['오른쪽 그림에서 대각선으로 드래그하세요.','원하는 부분을 감싸듯 그린 뒤 놓으세요.','모서리를 차례로 찍고 첫 점을 다시 누르거나 Enter로 닫으세요. Backspace는 한 점 취소, Esc는 그리기 취소예요.','여러 곳을 이어서 찍으려면 ‘선택에 추가’를 고르세요. 허용치를 높이면 더 넓은 색 범위가 잡혀요.'][mode]
 $('help').textContent=$('areaNote').textContent}
 function cancelOutline(){pathPts=[];hoverPt=null}
 function selectFullImage(){
@@ -490,7 +490,7 @@ function mergeArea(mask){
 let op=idx('combine'),prev=selectionMask
 if(prev&&op)for(let i=0;i<mask.length;i++)mask[i]=op===1?mask[i]||prev[i]:op===2?(mask[i]?0:prev[i]):prev[i]&&mask[i]
 oldArea={mask:prev}
-setArea(mask,toolNames[idx('areaType')]);if(inlineArea)returnToBrush()}
+setArea(mask,toolNames[idx('areaType')]);if(inlineArea&&idx('areaType')!==3)returnToBrush()}
 function outlinePoints(){
 if(idx('areaType')!==0||pathPts.length<2)return pathPts
 let [[x,y],[r,b]]=pathPts;return [[x,y],[r,y],[r,b],[x,b]]}
