@@ -33,7 +33,8 @@ main>aside{position:sticky;top:10px;align-self:start;max-height:calc(100dvh - va
 <b>색 얼룩 완화</b>
 <label style="display:block;margin:6px 0"><input type=checkbox id=protectGray> 무채색 보호</label>
 <small>수동 색상과 두 색 맞추기에서 회색에 가까울수록 채도 증가를 줄여요.</small>
-<div>완화 강도 <input id=noiseAmount type=range min=1 max=100 value=60 style="width:45%"> <output id=noiseValue>60%</output></div>
+<div>완화 강도 <input id=noiseAmount type=range min=1 max=1000 value=60 style="width:40%" aria-label="완화 강도"> <input id=noiseValue type=number min=1 max=1000 value=60 style="width:62px" aria-label="완화 강도 직접 입력">%</div>
+<div class=row style="margin:6px 0"><button id=noiseSingle>100%</button><button id=noiseSix>600%</button><small>100%씩 최대 10회</small></div>
 <button id=reduceNoise disabled style="width:100%;border-color:#64998f">선택 영역 색 얼룩 완화</button>
 <small id=noiseHint>영역을 선택하면 밝기와 윤곽을 유지하며 색 차이를 줄여요. 결과는 새 레이어에 담아요.</small></div><div id=areaPanel hidden>
 <h3>영역 선택</h3><button id=allImage class=hot style="width:100%;margin-bottom:10px">이미지 전체 선택 · Ctrl+A</button>
@@ -659,7 +660,14 @@ if(d.changed){commit(d.points,d.n,d.coat,d.coverage,d.work);$('projectStatus').t
 else{update();$('projectStatus').textContent=$('layerInfo').textContent='변화가 없어요. 브러시 강도와 덧칠 누적 설정을 확인하세요.'}}
 
 $('protectGray').onchange=()=>{if(idx('tool')===6)showColors()}
-$('noiseAmount').oninput=()=>$('noiseValue').value=$('noiseAmount').value+'%'
+function setNoiseStrength(value){
+let amount=Math.min(1000,Math.max(1,Math.round(Number(value)||1)))
+$('noiseAmount').value=$('noiseValue').value=amount}
+$('noiseAmount').oninput=()=>setNoiseStrength($('noiseAmount').value)
+$('noiseValue').oninput=()=>{if($('noiseValue').value!=='')$('noiseAmount').value=$('noiseValue').value}
+$('noiseValue').onchange=()=>setNoiseStrength($('noiseValue').value)
+$('noiseSingle').onclick=()=>setNoiseStrength(100)
+$('noiseSix').onclick=()=>setNoiseStrength(600)
 function smoothChroma(src,dst,w,h,mask,strength){
 let coverage=new Uint8Array(w*h),count=0
 // Sample similar neighbors at three distances, rejecting edges and transparent pixels.
@@ -693,15 +701,26 @@ if(+$('power').value){hint.textContent='전체 색감 미리보기를 먼저 적
 ensureLayers(b)
 let w=b.c.width,h=b.c.height,pic=clonePic(b.bottom),ctx=pic.getContext('2d'),patch=ctx.getImageData(0,0,w,h)
 let src=b.c.getContext('2d').getImageData(0,0,w,h).data
-let coverage=smoothChroma(src,patch.data,w,h,selectionMask,+$('noiseAmount').value/100)
+let amount=+$('noiseAmount').value
+let coverage=null,base=amount>100?patch.data.slice():null
+// Feed the previous result into the next pass while accumulating one layer.
+for(let remaining=amount;remaining>0;remaining-=100){
+let changed=smoothChroma(src,patch.data,w,h,selectionMask,Math.min(100,remaining)/100)
+if(!changed)break
+if(!coverage)coverage=changed
+for(let m=0;m<changed.length;m++)if(changed[m]){
+coverage[m]=255
+if(remaining>100)for(let k=m*4;k<m*4+3;k++){
+src[k]+=patch.data[k]-base[k]
+base[k]=patch.data[k]}}}
 if(!coverage){hint.textContent='선택 안에서 완화할 색 차이를 찾지 못했어요.';return}
 ctx.putImageData(patch,0,0)
-let layers=b.layers.concat({...blankLayer('색 얼룩 완화'),pic,coverage}),c=clonePic(b.bottom)
+let layers=b.layers.concat({...blankLayer('색 얼룩 완화 '+amount+'%'),pic,coverage}),c=clonePic(b.bottom)
 composite({...b,layers},c)
 let s=stats(c)
 checkpoint(b);Object.assign(b,{layers,c,s,sel:layers.length-1})
 selectData(b);layerUI();update()
-hint.textContent='새 레이어에 적용했어요. Q로 표시를 끄고 레이어 불투명도로 효과를 조절하세요.'}
+hint.textContent=amount+'%로 새 레이어에 적용했어요. Q로 표시를 끄고 레이어 불투명도로 효과를 조절하세요.'}
 function blankLayer(name){return {name,visible:true,alpha:100}}
 function ensureLayers(b){
 if(!b.layers){b.layers=[blankLayer('레이어 1')];b.sel=0;b.bottom=b.c}
