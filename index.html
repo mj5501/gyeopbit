@@ -43,21 +43,22 @@ main>section nav{margin:0 0 4px}
 main>section>small{display:block}
 #guide{margin:4px 0 7px;padding:5px 9px;font-size:13px;line-height:1.45;border-radius:7px}
 #stage>div{display:flex;flex-wrap:wrap;align-items:center;align-content:start;gap:5px;container-type:inline-size}
-#stage select{flex:1 1 130px;min-width:0;margin:0;text-overflow:ellipsis}
+#stage #closeA,#stage #closeB{font:18px/1 sans-serif;padding:3px;min-width:28px;color:#ffbfaa}
+#stage select{flex:1 1 104px;min-width:0;margin:0;text-overflow:ellipsis}
 #stage .row{gap:3px;font-size:12px}
 #stage .row output{min-width:39px;text-align:center}
 #stage .row button{min-width:28px;padding:3px 6px}
 #stage canvas{flex:0 0 100%;display:block}
 @media(min-width:901px){#stage canvas{height:clamp(390px,max(64vh,100dvh - 218px),1300px)}}
 @media(max-width:1190px){header small{display:none}header .row{display:contents}}
-@container(max-width:315px){#stage select{flex-basis:100%}}
+@container(max-width:325px){#stage select{flex-basis:calc(100% - 34px)}}
 @media(max-width:600px){body{padding:6px}main>section{padding:6px}#stage .row button:last-child{width:100%}}
 @media(pointer:coarse){header :is(button,label),main>section nav :is(button,select,label),#stage :is(select,button){min-height:36px}}
 </style>
 <header><strong><i>◒</i> 겹빛</strong><small style="margin-right:auto">캐릭터 보정실　 /　오프라인</small><label>기준 열기<input type=file id=loadRef hidden accept=".json"></label><button id=saveRef disabled>기준만 저장</button><button onclick="location.reload()">초기화</button><label>＋ 이미지 추가<input id=files multiple type=file accept="image/png,image/jpeg,image/webp" hidden></label><div class=row><button id=batchOpen style="background:#a5e8dc;color:#123832;font-weight:bold">일괄 색감 보정</button><button id=openProject style="color:#a5e8dc;border-color:#549c90">세트 열기</button><input id=projectFile type=file hidden accept=".json,application/json"><button id=projectSave disabled>기준 + 레이어 세트 저장</button></div><label title="저장할 때마다 폴더와 파일명을 선택합니다"><input id=askPath type=checkbox autocomplete=off> 저장 위치 묻기</label><label><input id=renamePng type=checkbox autocomplete=off> 이름 변경</label><button class=hot id=save disabled>보정 PNG 저장</button></header><div class=topInfo><small id=projectStatus role=status style="color:#a5e8dc"></small>
 <small id=refInfo>세트 저장은 양쪽 그림과 기준점, 레이어를 한 파일에 담아요. 기준만 저장하면 왼쪽 그림과 기준점만 담아요.</small></div><main><section><nav><select id=view><option>나란히</option><option>겹쳐 보기</option><option>차이 강조</option></select><select id=zoom><option>전체 보기</option><option>눈높이 정렬</option><option>얼굴 확대</option><option>어깨 정렬</option></select><label><input type=checkbox id=dots checked> 기준점 · G</label><label title="현재 레이어에 칠한 곳을 표시합니다. 저장 이미지에는 나오지 않아요."><input type=checkbox id=showPaint checked> 칠한 영역 보기 · Q</label><label>표시 진하기 <input type=range id=maskAlpha min=10 max=100 value=75 style="width:72px" aria-label="칠한 영역 표시 농도" title="화면 표시만 조절해요. 보정 강도는 바뀌지 않아요."></label><button id=before>원본 보기 · Space</button><label style="color:#8edbff"><input type=checkbox checked id=crossMain> 중앙 십자선 · C</label><label><input type=checkbox checked id=gridMain> 격자 · H</label><select aria-label="격자 분할 수" id=divMain><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option><option value="3">3 × 3</option></select></nav>
 <div id=empty><b>◫</b><h2>비교할 그림을 여기로 끌어오세요</h2><p>첫 장이 기준이 됩니다. 나중에 바꿀 수 있어요.<br>PNG · WebP · JPG　 /　한 장부터 기준점 저장 가능</p><br><label for=files class=hot>내 그림 선택</label></div>
-<small>휠로 확대 · 빈 곳을 드래그해 이동 · 클릭으로 점 추가 · 점을 드래그해 수정</small><p id=guide role=status aria-live=polite>그림은 이 브라우저에서만 처리됩니다. 새로고침하면 작업이 초기화돼요.</p><div id=stage hidden><div><select id=aa></select><div class=row><button onclick="magnify('ca',.5)">−</button><output id="caPct" >100%</output><button onclick="magnify('ca',2)">＋</button><button onclick="home('ca')">배율 초기화</button></div><canvas id=ca></canvas></div><div id=right><select id=bb></select><div class=row><button onclick="magnify('cb',.5)">−</button><output id="cbPct" >100%</output><button onclick="magnify('cb',2)">＋</button><button onclick="home('cb')">배율 초기화</button></div><canvas id=cb></canvas></div></div>
+<small>휠로 확대 · 빈 곳을 드래그해 이동 · 클릭으로 점 추가 · 점을 드래그해 수정</small><p id=guide role=status aria-live=polite>그림은 이 브라우저에서만 처리됩니다. 새로고침하면 작업이 초기화돼요.</p><div id=stage hidden><div><select id=aa></select><button id=closeA title="기준 그림 닫기" aria-label="기준 그림 닫기">×</button><div class=row><button onclick="magnify('ca',.5)">−</button><output id="caPct" >100%</output><button onclick="magnify('ca',2)">＋</button><button onclick="home('ca')">배율 초기화</button></div><canvas id=ca></canvas></div><div id=right><select id=bb></select><button id=closeB title="비교 그림 닫기" aria-label="비교 그림 닫기">×</button><div class=row><button onclick="magnify('cb',.5)">−</button><output id="cbPct" >100%</output><button onclick="magnify('cb',2)">＋</button><button onclick="home('cb')">배율 초기화</button></div><canvas id=cb></canvas></div></div>
 <div id=blend hidden>비교 그림 불투명도 <input id=opacity type=range value=50></div>
 
 <div class=row><button id=mark>기준점 다시 찍기</button><button id=undo>한 점 취소</button><button id=swap>기준 ↔ 비교</button></div>
@@ -279,7 +280,13 @@ if(!file)return
 $('openProject').disabled=true;$('projectStatus').textContent='세트를 여는 중…'
 try{await add([file],true)}catch{$('projectStatus').textContent='작업을 열지 못했어요. 세트 또는 기존 레이어 작업 JSON 파일을 선택해 주세요.'}
 finally{$('openProject').disabled=false}}
+let loadingImages=0
 async function add(files,onlyProject=false){
+loadingImages++
+$('closeA').disabled=$('closeB').disabled=true
+try{return await loadImages(files,onlyProject)}
+finally{loadingImages--;$('closeA').disabled=$('closeB').disabled=!!loadingImages}}
+async function loadImages(files,onlyProject=false){
 let ref=-1,other=-1,previous=idx('bb'),count=items.length,project=false
 
 for(let f of files){let url=URL.createObjectURL(f)
@@ -458,6 +465,43 @@ if(idx('mode')===2){let d=o.c.getContext('2d').getImageData(...t,1,1).data;if(!d
 if(o.p.length<10){$('dots').checked=true;o.p.push(t)}draw()}}
 $('mark').onclick=()=>{if(!active)return;if(confirm((active===A()?'기준':'비교')+' 그림의 점을 지울까요?')){active.p=[];$('view').selectedIndex=0;$('zoom').selectedIndex=0;$('dots').checked=true;draw()}}
 $('undo').onclick=()=>{active?.p.pop();if(active&&active.p.length<6){delete active.p.shoulder;manualCenters.delete(active.p)};draw()}
+function closeImage(side){
+let target=side==='aa'?A():B(),other=side==='aa'?B():A()
+if(!target||loadingImages||drag||raw)return
+let index=items.indexOf(target)
+if(!confirm((side==='aa'?'기준':'비교')+' 그림 「'+target.name+'」을 닫을까요?\n원본 파일은 그대로 남아요. 저장하지 않은 보정과 기준점은 사라지고 닫기는 취소할 수 없어요.'))return
+items.splice(index,1)
+for(let id of ['aa','bb']){
+let list=$(id);list.remove(index)
+for(let i=index;i<items.length;i++)list.options[i].value=String(i)}
+let remaining=items.length
+if(remaining>1){
+let next=index%remaining
+if(items[next]===other)next=(next+1)%remaining
+$(side).selectedIndex=next
+$(side==='aa'?'bb':'aa').selectedIndex=items.indexOf(other)
+}else{
+$('aa').selectedIndex=$('bb').selectedIndex=remaining-1
+$('tool').selectedIndex=$('view').selectedIndex=$('mode').selectedIndex=0
+$('save').disabled=true
+$('num').value='0%';$('pick').hidden=true
+$('palette').innerHTML=$('history').textContent=$('layerList').innerHTML=''
+$('back').disabled=$('forward').disabled=$('noisePanel').hidden=true
+$('report').textContent='그림을 두 장 이상 추가하세요.'
+$('tips').textContent='기준점을 찍으면 차이가 큰 항목부터 보여 드려요.'
+$('cb').width=0;out=canvas();goal=null
+}
+active=null;pairs=[];pending=null;originalPreview=null;displayed=null;pickCache=null
+$('ring').hidden=true
+reset()
+if(!remaining){
+$('tool').onchange();torsoPanel()
+$('saveRef').disabled=true;$('empty').hidden=false;$('stage').hidden=true
+$('ca').width=0;$('refInfo').textContent=''
+$('guide').textContent='작업할 그림을 추가해 주세요.'}
+$('projectStatus').textContent=target.name+' 닫음 · 남은 그림 '+remaining+'장'}
+$('closeA').onclick=()=>closeImage('aa')
+$('closeB').onclick=()=>closeImage('bb')
 $('swap').onclick=()=>{if(B()){let i=idx('aa');$('aa').selectedIndex=idx('bb');$('bb').selectedIndex=i;reset()}}
 for(let id of ['aa','bb'])$(id).onchange=()=>{if(A()===B())$(id==='aa'?'bb':'aa').selectedIndex=(idx(id)+1)%items.length;reset()}
 $('drop').onclick=()=>{pending=null;pairs=[];update()}
