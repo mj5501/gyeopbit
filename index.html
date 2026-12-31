@@ -141,6 +141,11 @@ aside #toneOpen,aside #cancelPick{margin-bottom:6px!important;padding:5px}
 #bucketBox{padding:4px;font-size:12px}
 #inkTools{flex-wrap:wrap}#inkTools button{font-size:12px;padding:5px 2px}
 #inkOptions{margin-bottom:6px}#brush #inkColor{width:55px;height:24px;vertical-align:middle;padding:0;border:0}
+
+html{scrollbar-gutter:stable;overflow-anchor:none}
+html.canvasContact{overflow:hidden;overscroll-behavior:none}
+#stage canvas,#toneLeft,#toneRight,#sizeRef,#sizeCanvas{
+touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 </style>
 <header><strong><i>◒</i> 겹빛</strong><small style="margin-right:auto">캐릭터 보정실　 /　오프라인</small><label>기준 열기<input type=file id=loadRef hidden accept=".json"></label><button id=saveRef disabled>기준만 저장</button><button onclick="location.reload()">초기화</button><label>＋ 이미지 추가<input id=files multiple type=file accept="image/png,image/jpeg,image/webp" hidden></label><div class=row><button id=batchOpen style="background:#a5e8dc;color:#123832;font-weight:bold">일괄 색감 보정</button><button id=openProject style="color:#a5e8dc;border-color:#549c90">세트 열기</button><input id=projectFile type=file hidden accept=".json,application/json"><button id=projectSave disabled>기준 + 레이어 세트 저장</button></div><label title="저장할 때마다 폴더와 파일명을 선택합니다"><input id=askPath type=checkbox autocomplete=off> 저장 위치 묻기</label><label><input id=renamePng type=checkbox autocomplete=off> 이름 변경</label><button class=hot id=save disabled>보정 PNG 저장</button></header><div class=topInfo><small id=projectStatus role=status style="color:#a5e8dc"></small>
 <small id=refInfo>세트 저장은 양쪽 그림과 기준점, 레이어를 한 파일에 담아요. 기준만 저장하면 왼쪽 그림과 기준점만 담아요.</small></div><main><section><div class=selectionTop>
@@ -2506,4 +2511,27 @@ for(let node of document.body.children)if(node===mainView||node.offsetHeight)lay
 window.addEventListener('resize',fitSettings)
 window.addEventListener('scroll',fitSettings,{passive:true})
 fitSettings()}
+
+// Keep the document still even when a tablet driver sends mouse events.
+function installPageGuard(root, surfaces, win){
+let active=new Set(),timer
+function release(){
+clearTimeout(timer)
+timer=setTimeout(()=>{if(!active.size)root.classList.remove('canvasContact')},140)}
+function finish(e){
+if(active.delete(e.pointerId)&&!active.size)release()}
+for(let surface of surfaces){
+surface.addEventListener('pointerdown',e=>{
+if(e.pointerType==='pen'||e.button===1||e.button===0)e.preventDefault()
+if(e.button!==0)return
+clearTimeout(timer);active.add(e.pointerId)
+root.classList.add('canvasContact')
+},{capture:true,passive:false})
+surface.addEventListener('contextmenu',e=>{if(e.pointerType==='pen'||active.size)e.preventDefault()})
+}
+for(let type of ['pointerup','pointercancel'])win.addEventListener(type,finish,true)
+win.addEventListener('pointermove',e=>{if(e.buttons===0)finish(e)},true)
+win.addEventListener('blur',()=>{active.clear();release()})
+}
+if(document.documentElement)installPageGuard(document.documentElement,document.querySelectorAll('#stage canvas,#toneLeft,#toneRight,#sizeRef,#sizeCanvas'),window)
 </script></html>
