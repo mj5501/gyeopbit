@@ -1628,7 +1628,21 @@ for(let [id,active] of [['pointMode',n===0&&idx('mode')!==2],['areaTab',n===7],[
 $(id).className=active?'selected':''
 }
 }
+function readBrushRadius(kind){
+try{let v=Number(localStorage.getItem('gyeopbit.radius.'+kind))
+if(Number.isInteger(v)&&v>=1&&v<=450)return v}catch{}
+return 95}
+let radiusKind='pen',brushRadii={pen:readBrushRadius('pen'),eraser:readBrushRadius('eraser')}
+function switchRadius(kind){
+let slider=$('radius')
+brushRadii[radiusKind]=+slider.value
+radiusKind=kind
+slider.value=brushRadii[kind]
+$('rad').value=slider.value+' px'}
+$('radius').value=brushRadii.pen
+$('rad').value=brushRadii.pen+' px'
 $('tool').onchange=()=>{
+switchRadius([5,10].includes(idx('tool'))?'eraser':'pen')
 let n=idx('tool')
 syncTabs(n);if(n!==5)previousTool=n
 $('recommend').hidden=n!==6||sample.length!==2
@@ -1643,6 +1657,11 @@ $('mode').addEventListener('change',()=>{$('tool').selectedIndex=0;$('tool').onc
 for(let [id,label,min,max,v] of [['hue','색상',-180,180,0],['sat','채도',-100,100,0],['light','밝기',-80,80,0],['warm','온도',-80,80,10]]){
 $('tones').innerHTML+='<div>'+label+' <input type=range id='+id+' min='+min+' max='+max+' value='+v+'> <output id='+id+'V>'+v+'</output></div>'}
 for(let id of ['radius','amount','hue','sat','light','warm'])$(id).oninput=()=>$(id==='radius'?'rad':id==='amount'?'amt':id+'V').value=$(id).value+(id==='radius'?' px':id==='amount'?'%':'')
+const showBrushRadius=$('radius').oninput
+$('radius').oninput=()=>{
+showBrushRadius()
+brushRadii[radiusKind]=+$('radius').value
+try{localStorage.setItem('gyeopbit.radius.'+radiusKind,String(brushRadii[radiusKind]))}catch{}}
 window.addEventListener('keydown',e=>{
 if($('toneDialog').open||pairDialog.open||batchDlg.open)return; if(gridShortcut(e))return; if(dlg.open){arrowMove(e);return}if(batchDlg.open)return
 if(A()&&holdShortcut(e))return
