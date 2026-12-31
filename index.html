@@ -151,21 +151,23 @@ body:not(.preview):has(#ring:not([hidden])) #cb{cursor:none!important}
 #ring.small:after,#ring.small:before{display:none}
 #ring.tiny:after{display:block;width:16px;height:16px;transform:translate(-50%,-50%);background:none;border:1px dashed white;box-shadow:0 0 0 1px #111b}
 #sizeTag{z-index:31}
+body.spacePan :is(#stage canvas,#toneLeft,#toneRight){cursor:grab!important}
+body.spacePan :is(#stage canvas,#toneLeft,#toneRight):active{cursor:grabbing!important}
 </style>
 <header><strong><i>◒</i> 겹빛</strong><small style="margin-right:auto">캐릭터 보정실　 /　오프라인</small><label>기준 열기<input type=file id=loadRef hidden accept=".json"></label><button id=saveRef disabled>기준만 저장</button><button onclick="location.reload()">초기화</button><label>＋ 이미지 추가<input id=files multiple type=file accept="image/png,image/jpeg,image/webp" hidden></label><div class=row><button id=batchOpen style="background:#a5e8dc;color:#123832;font-weight:bold">일괄 색감 보정</button><button id=openProject style="color:#a5e8dc;border-color:#549c90">세트 열기</button><input id=projectFile type=file hidden accept=".json,application/json"><button id=projectSave disabled>기준 + 레이어 세트 저장</button></div><label title="저장할 때마다 폴더와 파일명을 선택합니다"><input id=askPath type=checkbox autocomplete=off> 저장 위치 묻기</label><label><input id=renamePng type=checkbox autocomplete=off> 이름 변경</label><button class=hot id=save disabled>보정 PNG 저장</button></header><div class=topInfo><small id=projectStatus role=status style="color:#a5e8dc"></small>
 <small id=refInfo>세트 저장은 양쪽 그림과 기준점, 레이어를 한 파일에 담아요. 기준만 저장하면 왼쪽 그림과 기준점만 담아요.</small></div><main><section><div class=selectionTop>
 <div id=quickArea hidden><button id=allPaint >전체 선택 <kbd>Ctrl+A</kbd></button><div class=choice><button id=quick0>사각형<kbd>M</kbd></button><button id=quick1>올가미<kbd>L</kbd></button><button id=quick2>다각형<kbd>F</kbd></button><button id=quick3>마법봉<kbd>W</kbd></button><button id=quick4>브러시<kbd>S</kbd></button><button id=quick5 title="유사색 선택 · Shift+W">유사색<kbd>⇧W</kbd></button></div></div>
-<div id=recommend hidden><b>추천 조절값</b><div id=values></div><small id=recNote></small></div><button id=globalToggle aria-expanded=false aria-controls=allColor>전체 색감 맞추기</button><details id=viewOptions><summary>보기 설정</summary><nav><label title="펜이 마우스로 인식되는 경우 켜세요"><input type=checkbox id=panLock>화면 이동은 Shift로만</label><select id=view><option>나란히</option><option>겹쳐 보기</option><option>차이 강조</option></select><select id=zoom><option>전체 보기</option><option>눈높이 정렬</option><option>얼굴 확대</option><option>어깨 정렬</option></select><label><input type=checkbox id=dots checked> 기준점 · G</label><div class=maskGroup><label title="현재 레이어에 칠한 곳을 표시합니다. 저장 이미지에는 나오지 않아요."><input type=checkbox id=showPaint checked> 칠한 영역 · Q</label><label>진하기 <input type=range id=maskAlpha min=10 max=100 value=75 style="width:72px" aria-label="칠한 영역 표시 농도" title="화면 표시만 조절해요. 보정 강도는 바뀌지 않아요."></label></div><button id=before>원본 보기 · Space</button><label style="color:#8edbff"><input type=checkbox autocomplete=off id=crossMain> 중앙 십자선 · C</label><label><input type=checkbox autocomplete=off id=gridMain> 격자 · H</label><select aria-label="격자 분할 수" id=divMain><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option><option value="3">3 × 3</option></select></nav></details></div><div id=allColor hidden><div class=row><select id=mode><option>기준 그림에 맞춤</option><option>전체 그림의 평균에 맞춤</option><option>직접 찍은 색에 맞춤</option></select>
+<div id=recommend hidden><b>추천 조절값</b><div id=values></div><small id=recNote></small></div><button id=globalToggle aria-expanded=false aria-controls=allColor>전체 색감 맞추기</button><details id=viewOptions><summary>보기 설정</summary><nav><label title="펜이 마우스로 인식되는 경우 켜세요"><input type=checkbox id=panLock>화면 이동은 Space로만</label><select id=view><option>나란히</option><option>겹쳐 보기</option><option>차이 강조</option></select><select id=zoom><option>전체 보기</option><option>눈높이 정렬</option><option>얼굴 확대</option><option>어깨 정렬</option></select><label><input type=checkbox id=dots checked> 기준점 · G</label><div class=maskGroup><label title="현재 레이어에 칠한 곳을 표시합니다. 저장 이미지에는 나오지 않아요."><input type=checkbox id=showPaint checked> 칠한 영역 · Q</label><label>진하기 <input type=range id=maskAlpha min=10 max=100 value=75 style="width:72px" aria-label="칠한 영역 표시 농도" title="화면 표시만 조절해요. 보정 강도는 바뀌지 않아요."></label></div><button id=before>원본 보기 · Shift</button><label style="color:#8edbff"><input type=checkbox autocomplete=off id=crossMain> 중앙 십자선 · C</label><label><input type=checkbox autocomplete=off id=gridMain> 격자 · H</label><select aria-label="격자 분할 수" id=divMain><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8">8 × 8</option><option value="10">10 × 10</option><option value="3">3 × 3</option></select></nav></details></div><div id=allColor hidden><div class=row><select id=mode><option>기준 그림에 맞춤</option><option>전체 그림의 평균에 맞춤</option><option>직접 찍은 색에 맞춤</option></select>
 <span>보정 강도　<input type=range id=power value=0> <output id=num>0%</output></span>
 <button id=apply>색감 적용</button><small>　적용 전에는 미리보기</small></div><p>직접 보정하면 미리보기도 함께 적용돼요. 그림을 바꾸면 미적용 색감은 초기화돼요.</p><div id=pick hidden><p>두 그림에서 같은 부위를 한 번씩 클릭하세요. 비교 그림에서 비슷한 색을 함께 바꿔요.</p><button id=drop>색 쌍 비우기</button><div id=pairs></div></div>
 <div id=palette></div><small>밝기 구간별 평균색 · 위는 목표, 아래는 보정 후</small></div>
 <div id=empty><b>◫</b><h2>비교할 그림을 여기로 끌어오세요</h2><p>첫 장이 기준이 됩니다. 나중에 바꿀 수 있어요.<br>PNG · WebP · JPG　 /　한 장부터 기준점 저장 가능</p><br><label for=files class=hot>내 그림 선택</label></div>
-<div class="row viewHelp"><small>휠 또는 1 / 2 확대·축소 · 펜 이동은 Shift + 드래그 · 클릭으로 점 추가 · 드래그로 점 수정</small>
+<div class="row viewHelp"><small>휠 또는 1 / 2 확대·축소 · 펜 이동은 Space + 드래그 · 클릭으로 점 추가 · 드래그로 점 수정</small>
 <div class="row historyTools"><small id=history></small><button id=back disabled title="실행 취소 · Ctrl+Z">↶ 실행 취소</button><button id=forward disabled title="다시 실행 · Ctrl+Y">↷ 다시 실행</button></div></div><p id=guide role=status aria-live=polite>그림은 이 브라우저에서만 처리됩니다. 새로고침하면 작업이 초기화돼요.</p><div id=stage hidden><div><select id=aa></select><button id=closeA title="기준 그림 닫기" aria-label="기준 그림 닫기">×</button><div class=row><button onclick="magnify('ca',.5)">−</button><output id="caPct" >100%</output><button onclick="magnify('ca',2)">＋</button><button onclick="home('ca')">배율 초기화</button></div><canvas id=ca></canvas></div><div id=right><select id=bb></select><button id=closeB title="비교 그림 닫기" aria-label="비교 그림 닫기">×</button><div class=row><button onclick="magnify('cb',.5)">−</button><output id="cbPct" >100%</output><button onclick="magnify('cb',2)">＋</button><button onclick="home('cb')">배율 초기화</button></div><canvas id=cb></canvas></div></div>
 <div id=blend hidden>비교 그림 불투명도 <input id=opacity type=range value=50></div>
 
 <div class="row canvasFoot"><div class="row pointButtons"><button id=mark>기준점 다시 찍기</button><button id=undo>한 점 취소</button><button id=swap>기준 ↔ 비교</button></div>
-<small id=canvasTips hidden>Shift + 드래그로 이동 · [ ] 브러시 크기 조절<span id=paintHint> · 민트색은 칠한 영역(Q), 노란 점선은 선택 경계예요. 두 표시 모두 PNG에 저장되지 않아요.</span><br>형태 수정 → 전체 색감 → 부분 보정 순서로 작업하세요. 형태나 전체 색감을 다시 적용하면 레이어가 합쳐져요.</small></div>
+<small id=canvasTips hidden>Space + 드래그로 이동 · [ ] 브러시 크기 조절<span id=paintHint> · 민트색은 칠한 영역(Q), 노란 점선은 선택 경계예요. 두 표시 모두 PNG에 저장되지 않아요.</span><br>형태 수정 → 전체 색감 → 부분 보정 순서로 작업하세요. 형태나 전체 색감을 다시 적용하면 레이어가 합쳐져요.</small></div>
 <details id=compareDetails><summary>비율과 작화 비교 · 수정 힌트</summary><div class=reportGrid><div><h3>비율과 작화 비교</h3><div id=report>그림을 두 장 이상 추가하세요.</div><p>기준 → 비교 적용본 순서입니다. 비율은 머리 높이를 100으로 봅니다. 고개 각도, 원근, 표정이 다르면 수치가 달라져요.</p></div><div><h3>수정 힌트</h3><div id=tips>기준점을 찍으면 차이가 큰 항목부터 보여 드려요.</div></div></div></details></section>
 <aside><div class="choice major"><button id=pointMode class=selected>기준점</button><button id=shapeTab disabled>형태 수정</button><button id=areaTab disabled>선택</button><button id=colorTab disabled>색상 보정</button></div>
 <button id=toneOpen disabled style="width:100%;margin:0 0 10px;border-color:#64998f;color:#a5e8dc">슬라이더 색상 조절 · D</button><div class=choice id=shapeTools hidden><button id=push>밀기</button><button id=grow>확대</button><button id=shrink>축소</button></div><div id=shapeGuide hidden style="margin:8px 0 14px"><label style="display:block"><input type=checkbox id=shapeDots checked> 기준점 보이기 · G</label><small id=dotNote></small></div>
@@ -205,7 +207,7 @@ body:not(.preview):has(#ring:not([hidden])) #cb{cursor:none!important}
 <div>완화 강도 <input id=noiseAmount type=range min=1 max=1000 value=60 style="width:40%" aria-label="완화 강도"> <input id=noiseValue type=number min=1 max=1000 value=60 style="width:62px" aria-label="완화 강도 직접 입력">%</div><div class=row><button id=noiseSingle>100%</button><button id=noiseSix>600%</button><button id=reduceNoise disabled title="밝기와 윤곽을 유지하며 선택 영역의 색 차이를 새 레이어로 완화합니다">선택 영역 완화</button></div><small id=noiseHint role=status></small></div></aside></main>
 <div id=originalFlag hidden>비교 그림 · 보정 전 원본</div>
 <details id=keys><summary>⌨ 단축키</summary><div>슬라이더 색상 조절 <kbd>D</kbd></div>
-<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>선택에서 빼기 <kbd>Alt + 클릭 또는 드래그</kbd></div><div>브러시 선택 <kbd>S</kbd></div><div>마법봉 <kbd>W</kbd></div><div>유사색 선택 <kbd>Shift+W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 영역 채우기 <kbd>B</kbd></div><div>선택 안의 현재 레이어 보정 지우기 <kbd>Delete</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>페인트통 <kbd>P</kbd></div><div>일반 붓 / 그림 지우개 <kbd>N / E</kbd></div><div>레이어 블러 <kbd>J</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Space</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>확대 / 축소 <kbd>1 / 2</kbd></div><div>화면 이동 <kbd>Shift + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
+<div>사각형 선택 <kbd>M</kbd></div><div>자유 / 다각형 올가미 <kbd>L / F</kbd></div><div>선택에서 빼기 <kbd>Alt + 클릭 또는 드래그</kbd></div><div>브러시 선택 <kbd>S</kbd></div><div>마법봉 <kbd>W</kbd></div><div>유사색 선택 <kbd>Shift+W</kbd></div><div>선택 영역 크기·위치 조절 <kbd>T</kbd></div><div>칠한 영역 선택 <kbd>Ctrl + 레이어 이름</kbd></div><div>이미지 전체 선택 <kbd>Ctrl + A</kbd></div><div>그리기 취소 / 선택 유지하고 도구 종료 <kbd>Esc</kbd></div><div>선택 영역 채우기 <kbd>B</kbd></div><div>선택 안의 현재 레이어 보정 지우기 <kbd>Delete</kbd></div><div>선택 해제 및 도구 종료 <kbd>Ctrl + D</kbd></div><div>색 다시 찍기 <kbd>R</kbd></div><div>이전 색과 도구 복원 <kbd>Esc</kbd></div><div>페인트통 <kbd>P</kbd></div><div>일반 붓 / 그림 지우개 <kbd>N / E</kbd></div><div>레이어 블러 <kbd>J</kbd></div><div>지우개 ↔ 직전 도구 <kbd>E</kbd></div><div>누르는 동안 원본 <kbd>Shift</kbd></div><div>중앙 십자선 / 격자 <kbd>C / H</kbd></div><div>기준점 표시 <kbd>G</kbd></div><div>마스크 표시 <kbd>Q</kbd></div><div>반경 축소 / 확대 <kbd>[ / ]</kbd></div><div>확대 / 축소 <kbd>1 / 2</kbd></div><div>화면 이동 <kbd>Space + 드래그</kbd></div><div>실행 취소 / 다시 실행 <kbd>Ctrl Z / Y</kbd></div></details>
 <div id=ring hidden></div><span id=sizeTag></span><dialog id=resizeDlg>
 <div class=row><strong>선택 영역 크기·위치 조절</strong><button style="margin-left:auto" id=cancelSize>취소 · Esc</button><button class=hot id=applySize>적용</button></div>
 <div id=sizeGrid><div id=compareSize><div id=sizeNames><span id=refCaption></span><span id=editCaption></span></div>
@@ -242,8 +244,8 @@ body:not(.preview):has(#ring:not([hidden])) #cb{cursor:none!important}
 <label id=tsTol hidden>허용치 <input type=range id=trTol min=0 max=150 value=25> <output id=trNum></output></label>
 <button id=tsUndo>↶ 선택 취소</button><button id=tsRedo>↷ 다시 실행</button><button id=tsClear>해제 · Ctrl+D</button>
 <label><input id=tsShow type=checkbox checked> 선택선</label><small id=tsNote></small></div>
-<div class="row edgeAdjust" id=toneEdgeBar><b>선택선</b><input id=toneEdgeStep type=number min=1 max=300 value=3 aria-label="변경 픽셀">px<button id=toneEdgeGrow>＋ 확대</button><button id=toneEdgeShrink>− 축소</button><select id=toneEdgeStyle aria-label="선택 경계"><option>선명한 끝</option><option>부드러운 끝</option></select><label hidden id=toneEdgeFeather>퍼짐 <input id=toneEdgeWidth type=number min=1 max=50 value=2>px</label><button id=toneEdgeSmooth title="크기 유지, 경계만 변경">끝 적용</button><small id=toneEdgeMsg></small></div><div id=toneLayout><div>기준 그림<canvas id=toneLeft></canvas></div><div>조절 결과　<label><input type=checkbox id=toneBefore> 조절 전 보기</label><canvas id=toneRight></canvas></div>
-<div id=toneControls><small>휠 또는 1 / 2 확대·축소 · Shift + 드래그로 이동<br>슬라이더 더블클릭으로 0 복원</small>
+<div class="row edgeAdjust" id=toneEdgeBar><b>선택선</b><input id=toneEdgeStep type=number min=1 max=300 value=3 aria-label="변경 픽셀">px<button id=toneEdgeGrow>＋ 확대</button><button id=toneEdgeShrink>− 축소</button><select id=toneEdgeStyle aria-label="선택 경계"><option>선명한 끝</option><option>부드러운 끝</option></select><label hidden id=toneEdgeFeather>퍼짐 <input id=toneEdgeWidth type=number min=1 max=50 value=2>px</label><button id=toneEdgeSmooth title="크기 유지, 경계만 변경">끝 적용</button><small id=toneEdgeMsg></small></div><div id=toneLayout><div>기준 그림<canvas id=toneLeft></canvas></div><div>조절 결과　<label><input type=checkbox id=toneBefore> 조절 전 보기 · Shift</label><canvas id=toneRight></canvas></div>
+<div id=toneControls><small>휠 또는 1 / 2 확대·축소 · Space + 드래그로 이동<br>슬라이더 더블클릭으로 0 복원</small>
 <label>채도<output id=tv0>0</output><input id=ts0 type=range min=-100 max=100 value=0></label>
 <label>따뜻함<output id=tv1>0</output><input id=ts1 type=range min=-100 max=100 value=0></label>
 <label>색조 · 초록 ↔ 자홍<output id=tv2>0</output><input id=ts2 type=range min=-100 max=100 value=0></label>
@@ -533,19 +535,19 @@ c.addEventListener('wheel',e=>{e.preventDefault();if(!drag)magnify(id,Math.exp(-
 c.onpointerdown=e=>{
 if(raw||drag||e.button!==0)return
 let o=id==='ca'?A():B(),t=pos(o,e),m=cams[key(id)]
-if(selecting()&&id==='cb'&&!e.shiftKey)return beginArea(e,c,t,o)
-if(inlineArea&&id==='ca'&&!e.shiftKey)return
-if(editing()&&idx('tool')>=9&&e.altKey&&!e.shiftKey){
+if(selecting()&&id==='cb'&&!spaceHeld)return beginArea(e,c,t,o)
+if(inlineArea&&id==='ca'&&!spaceHeld)return
+if(editing()&&idx('tool')>=9&&e.altKey&&!spaceHeld){
 let [s,x,y]=o.tr
 if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return
 let rgba=o.c.getContext('2d').getImageData(Math.floor(t[0]),Math.floor(t[1]),1,1).data
 if(rgba[3])$('inkColor').value='#'+Array.from(rgba.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('')
 return}
-if(editing()&&!e.shiftKey&&idx('tool')===6&&sample.length<2){
+if(editing()&&!spaceHeld&&idx('tool')===6&&sample.length<2){
 let [scale,x,y]=o.tr
 if(e.offsetX>=x&&e.offsetY>=y&&e.offsetX<x+scale*o.c.width&&e.offsetY<y+scale*o.c.height)takeColor(o,t)
 return}
-if(editing()&&id==='cb'&&!e.shiftKey){
+if(editing()&&id==='cb'&&!spaceHeld){
 if(idx('tool')>=4){
 let l=ensureLayers(o)
 if(!canPaintLayer(l,idx('tool')))return
@@ -559,18 +561,18 @@ startEdit(e,c,t);ring(e);return}
 if(!idx('view'))active=o
 let i=!editing()&&!idx('view')&&idx('mode')!==2&&$('dots').checked?o.p.findIndex(p=>dist(t,p)*o.tr[0]<12):-1
 let shoulder=!editing()&&!idx('view')&&idx('mode')!==2&&$('dots').checked&&o.p.length>=6&&dist(t,shoulderCenter(o.p))*o.tr[0]<13&&(i<0||dist(t,shoulderCenter(o.p))<dist(t,o.p[i]))
-if(e.shiftKey){i=-1;shoulder=false}
-drag={guard:guardedPan(e)&&!e.shiftKey,panOnly:e.shiftKey,tap:t,shoulder,anchor:shoulder?shoulderCenter(o.p).slice():null,id:e.pointerId,i,o,c,m,x:e.clientX,y:e.clientY,left:m.x,top:m.y}
+if(spaceHeld){i=-1;shoulder=false}
+drag={guard:guardedPan(e)&&!spaceHeld,panOnly:spaceHeld,tap:t,shoulder,anchor:shoulder?shoulderCenter(o.p).slice():null,id:e.pointerId,i,o,c,m,x:e.clientX,y:e.clientY,left:m.x,top:m.y}
 c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{
-if(id==='cb'&&(e.shiftKey||raw||drag?.m))$('ring').hidden=true
+if(id==='cb'&&(spaceHeld||raw||drag?.m))$('ring').hidden=true
 if(id==='cb'&&selecting()){
 let t=pos(B(),e)
-if(brushPicking()&&!e.shiftKey&&!raw&&!drag?.m)ring(e)
+if(brushPicking()&&!spaceHeld&&!raw&&!drag?.m)ring(e)
 if(drag?.pickMask&&drag.id===e.pointerId){paintPick(drag,t);draw();return}
 if(drag?.area&&drag.id===e.pointerId){if(idx('areaType')===0)pathPts[1]=t;else if(dist(t,pathPts.at(-1))*B().tr[0]>=1)pathPts.push(t);draw();return}
 if(!drag&&pathPts.length&&idx('areaType')===2){hoverPt=t;draw();return}}
-if(id==='cb'&&editing()&&!selecting()&&!e.shiftKey&&!raw&&!drag?.m&&!(idx('tool')===6&&sample.length<2))ring(e)
+if(id==='cb'&&editing()&&!selecting()&&!spaceHeld&&!raw&&!drag?.m&&!(idx('tool')===6&&sample.length<2))ring(e)
 let d=drag;if(!d||d.id!==e.pointerId)return
 if(d.edit)return stroke(d,pos(d.o,e))
 let dx=e.clientX-d.x,dy=e.clientY-d.y
@@ -640,15 +642,34 @@ $('mode').onchange=()=>{$('view').selectedIndex=0;update()}
 $('power').onchange=update;$('power').oninput=()=>$('num').value=$('power').value+'%'
 $('zoom').oninput=()=>{for(let k in cams)cams[k]=fresh();draw()};for(let id of ['view','opacity','dots'])$(id).oninput=draw
 onresize=draw
-let previousTool=0,spaceHeld=false,mouseHeld=false
+let previousTool=0,spaceHeld=false,shiftPreview=false,tonePreview=false,mouseHeld=false
 function syncPreview(){
-let next=(spaceHeld||mouseHeld)&&!!B()
+let next=(shiftPreview||mouseHeld)&&!!B()
 if(next===raw)return
 raw=next;$('originalFlag').hidden=!raw;document.body.classList.toggle('preview',raw);draw()}
 $('before').onpointerdown=e=>{if(!drag&&B()){mouseHeld=true;$('before').setPointerCapture(e.pointerId);syncPreview()}}
 onpointerup=onpointercancel=()=>{mouseHeld=false;syncPreview()}
-onblur=()=>{mouseHeld=false;spaceHeld=false;syncPreview()}
-window.addEventListener('keyup',e=>{if(e.code==='Space'||e.key===' '){spaceHeld=false;syncPreview()}})
+function stopPreview(){
+if(shiftPreview){shiftPreview=false;syncPreview()}
+if(tonePreview){tonePreview=false;if(toneJob)toneViews()}}
+function setPanKey(on){
+spaceHeld=on;document.body.classList.toggle('spacePan',on)
+if(on)$('ring').hidden=true}
+function holdShortcut(e,t=null){
+let shift=e.key==='Shift'||e.code==='ShiftLeft'||e.code==='ShiftRight'
+if(!shift)stopPreview()
+if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target?.isContentEditable||e.target?.tagName==='TEXTAREA'||['text','search','password'].includes(e.target?.type))return false
+if(e.code==='Space'||e.key===' '){
+e.preventDefault();if(!e.repeat)setPanKey(true);return true}
+if(!shift)return false
+if(e.repeat||spaceHeld||drag||t?.stroke)return true
+if(t){tonePreview=true;toneViews()}
+else if(B()){shiftPreview=true;syncPreview()}
+return true}
+onblur=()=>{mouseHeld=false;setPanKey(false);stopPreview();syncPreview()}
+window.addEventListener('keyup',e=>{
+if(e.code==='Space'||e.key===' ')setPanKey(false)
+if(e.key==='Shift'||e.code==='ShiftLeft'||e.code==='ShiftRight')stopPreview()})
 function canPaintLayer(l,n){
 if(l.cut)return n===10
 if(!!l.ink===(n>=9))return true
@@ -1153,7 +1174,7 @@ toneViews()}
 function toneViews(){
 if(!toneJob)return
 for(let v of toneJob.views){
-let el=v.el,c=v===toneJob.views[0]?A().c:$('toneBefore').checked?toneJob.b.c:toneJob.result
+let el=v.el,c=v===toneJob.views[0]?A().c:($('toneBefore').checked||tonePreview)?toneJob.b.c:toneJob.result
 let w=el.clientWidth,h=el.clientHeight
 el.width=w*2;el.height=h*2
 let scale=Math.min(w/c.width,h/c.height)*v.zoom
@@ -1168,7 +1189,7 @@ $('tsOp').disabled=!k
 $('tsSize').hidden=k!==5;$('tsTol').hidden=k!==4&&k!==6
 $('trPx').value=$('trSize').value+'px';$('trNum').value=$('trTol').value
 $('toneRight').style.cursor=k?'crosshair':'grab'
-$('tsNote').textContent=!k?'오른쪽 그림에서 선택 · 왼쪽은 기준 그림':k===3?'첫 점 또는 Enter로 닫기 · Shift + 드래그로 이동':k===5?'E 전환 · Alt로 빼기 · [ ] 크기 · Shift + 드래그로 이동':'Shift + 드래그로 이동 · Alt로 빼기'
+$('tsNote').textContent=!k?'오른쪽 그림에서 선택 · 왼쪽은 기준 그림':k===3?'첫 점 또는 Enter로 닫기 · Space + 드래그로 이동':k===5?'E 전환 · Alt로 빼기 · [ ] 크기 · Space + 드래그로 이동':'Space + 드래그로 이동 · Alt로 빼기'
 toneViews()}
 $('tsTool').onchange=()=>{if(idx('tsTool')===5)$('tsOp').selectedIndex=1
 else $('tsOp').selectedIndex=idx('combine')
@@ -1216,7 +1237,7 @@ if(!exact)mask=autoEdge(mask,t.w,t.h)
 if(!retry){t.past.push(t.mask);t.future=[];if(t.past.length>Math.max(2,Math.min(30,Math.floor(48000000/(t.w*t.h)))))t.past.shift()}
 t.mask=mask?.some(Boolean)?mask:null;t.path=[];t.stroke=null
 $('toneScope').selectedIndex=0
-$('tsNote').textContent=t.mask?'선택 영역만 조절 중 · Shift + 드래그로 이동':'선택 없음 · 전체에 적용하려면 비교 그림 전체를 고르세요.'
+$('tsNote').textContent=t.mask?'선택 영역만 조절 중 · Space + 드래그로 이동':'선택 없음 · 전체에 적용하려면 비교 그림 전체를 고르세요.'
 toneRefresh();toneViews()}
 function toneHistory(redo){
 let t=toneJob;if(t.stroke)return
@@ -1242,9 +1263,9 @@ function pos(e){
 let [s,x,y]=v.tr
 return [Math.max(0,Math.min(t.w-.001,(e.offsetX-x)/s)),Math.max(0,Math.min(t.h-.001,(e.offsetY-y)/s))]}
 el.onpointerdown=e=>{
-if(e.button!==0||t.stroke)return
+if(e.button!==0||t.stroke||tonePreview)return
 let k=idx('tsTool')
-if(!k||e.shiftKey){pan=e.shiftKey||!guardedPan(e);t.hover=null;el.style.cursor='grab';down(e);return}
+if(!k||spaceHeld){pan=spaceHeld||!guardedPan(e);t.hover=null;el.style.cursor='grab';down(e);return}
 let [s,x,y]=v.tr
 if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*t.w||e.offsetY>=y+s*t.h)return
 let p=pos(e);t.seed=null
@@ -1283,7 +1304,7 @@ el.onpointercancel=el.onlostpointercapture=()=>{pan=false;up();if(t.stroke){t.st
 el.ondblclick=e=>{if(!idx('tsTool')&&!guardedPan(e||{}))resetView()}
 el.onpointerleave=()=>{t.hover=null;toneViews()}}
 $('toneDialog').onkeydown=e=>{
-let t=toneJob;if(!t||zoomKey(e,t))return
+let t=toneJob;if(!t||holdShortcut(e,t)||zoomKey(e,t))return
 let ctrl=e.ctrlKey||e.metaKey,k=idx('tsTool'),key=e.code
 if(t.stroke&&key!=='Escape')return
 if(key==='Escape'&&(t.path.length||t.stroke)){t.path=[];t.stroke=null;toneViews()}
@@ -1346,7 +1367,7 @@ v.x=z===1?0:v.x*f+(x-el.clientWidth/2)*(1-f)
 v.y=z===1?0:v.y*f+(y-el.clientHeight/2)*(1-f)
 v.zoom=z;toneViews()}
 let penTap=false
-el.onpointerdown=e=>{penTap=guardedPan(e);if(penTap&&!e.shiftKey)return;el.setPointerCapture(e.pointerId);last=e}
+el.onpointerdown=e=>{penTap=guardedPan(e);if(penTap&&!spaceHeld)return;el.setPointerCapture(e.pointerId);last=e}
 el.onpointermove=e=>{if(last){v.x+=e.clientX-last.clientX;v.y+=e.clientY-last.clientY;last=e;toneViews()}}
 el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>{last=null}
 el.ondblclick=()=>{if(penTap||$('panLock').checked)return;v.zoom=1;v.x=v.y=0;toneViews()}
@@ -1594,6 +1615,7 @@ $('tones').innerHTML+='<div>'+label+' <input type=range id='+id+' min='+min+' ma
 for(let id of ['radius','amount','hue','sat','light','warm'])$(id).oninput=()=>$(id==='radius'?'rad':id==='amount'?'amt':id+'V').value=$(id).value+(id==='radius'?' px':id==='amount'?'%':'')
 window.addEventListener('keydown',e=>{
 if($('toneDialog').open||pairDialog.open||batchDlg.open)return; if(gridShortcut(e))return; if(dlg.open){arrowMove(e);return}if(batchDlg.open)return
+if(A()&&holdShortcut(e))return
 if(zoomKey(e))return
 if(B()&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyA'||e.key==='a'||e.key==='A')&&!e.target?.isContentEditable&&!['text','number','search','password'].includes(e.target?.type)&&e.target?.tagName!=='TEXTAREA'){
 e.preventDefault();if(!e.repeat)selectFullImage();return}
@@ -1621,7 +1643,7 @@ if(code==='KeyS'){e.preventDefault();if(!e.repeat&&!drag){setPickSubtract(false)
 if(code==='KeyE'&&brushPicking()){e.preventDefault();if(!e.repeat&&!drag)setPickSubtract(!pickSubtract);return}
 if(['KeyM','KeyL','KeyF','KeyW'].includes(code)){
 e.preventDefault();if(!e.repeat)startArea(code==='KeyM'?0:code==='KeyW'?(e.shiftKey?5:3):(code==='KeyF'||e.shiftKey)?2:1);return}
-if(e.code==='Space'||e.key===' '){e.preventDefault();if(!drag&&!e.repeat){spaceHeld=true;syncPreview()}return}
+
 if((e.code==='Escape'||e.key==='Escape')&&pickBackup){e.preventDefault();if(!e.repeat)cancelPick();return}
 if(e.code==='KeyR'||e.key==='r'||e.key==='R'){e.preventDefault();if(!drag&&!raw&&!e.repeat)resampleColors();return}
 if(e.code==='KeyE'||e.key==='e'||e.key==='E'){e.preventDefault();if(!drag&&!raw&&!e.repeat)toggleErase();return}}
