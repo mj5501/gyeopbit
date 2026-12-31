@@ -207,7 +207,7 @@ aside #projectStatus.notice{display:block;color:#a5e8dc;font-size:12px;overflow-
 <span>강도 <input type=range aria-label="보정 강도" id=power value=0> <output id=num>0%</output></span>
 <button id=apply>색감 적용</button></div>
 <div class=miniColors title="밝기 구간별 평균색"><div>목표<br>보정 후</div><div id=palette></div></div>
-<div id=pick hidden><button id=drop>색 쌍 비우기</button><div id=pairs></div></div>
+<div id=pick hidden><button id=dropLast disabled title="마지막 색 쌍만 지우기">↶ 마지막 쌍</button><button id=drop disabled title="모든 색 쌍과 찍는 중인 색 지우기">전체 비우기</button><div id=pairs></div></div>
 <details class=colorHelp><summary>도움말</summary><p>두 그림에서 같은 부위를 한 번씩 찍으면 비교 그림에서 비슷한 색을 함께 바꿔요. 색상표는 밝기 구간별 평균색이에요.</p><p>색감 적용 전에는 미리보기예요. 직접 보정하면 미리보기도 함께 적용돼요. 그림을 바꾸면 미적용 색감은 초기화돼요.</p></details></div>
 <div id=empty><b>◫</b><h2>비교할 그림을 여기로 끌어오세요</h2><p>첫 장이 기준이 됩니다. 나중에 바꿀 수 있어요.<br>PNG · WebP · JPG　 /　한 장부터 기준점 저장 가능</p><br><label for=files class=hot>내 그림 선택</label></div>
 </div><div id=stage hidden><div><div class=imageTools><select id=aa></select><button id=closeA title="기준 그림 닫기" aria-label="기준 그림 닫기">×</button><div class=row><button onclick="magnify('ca',.5)">−</button><output id="caPct" >100%</output><button onclick="magnify('ca',2)">＋</button><button onclick="home('ca')">배율 초기화</button></div></div><canvas id=ca></canvas></div><div id=right><div class=imageTools><select id=bb></select><button id=closeB title="비교 그림 닫기" aria-label="비교 그림 닫기">×</button><div class=row><button onclick="magnify('cb',.5)">−</button><output id="cbPct" >100%</output><button onclick="magnify('cb',2)">＋</button><button onclick="home('cb')">배율 초기화</button></div></div><canvas id=cb></canvas></div></div>
@@ -476,6 +476,8 @@ if(hit)for(let k=0;k<3;k++)d[i+k]+=f*(1-best)**2*(hit[0][k]-hit[1][k])}
 else for(let k=0;k<3;k++)d[i+k]+=f*((d[i+k]-b.s.m[k])*scale[k]+goal.m[k]-d[i+k])}
 ctx.putImageData(data,0,0)
 $('palette').innerHTML=[goal.b,stats(out).b].map(row=>row.map(c=>'<span style="background:'+(c?css(c):'transparent')+'"></span>').join('')).join('<br>')
+$('dropLast').disabled=!pairs.length
+$('drop').disabled=!pairs.length&&!pending
 $('pairs').innerHTML=pairs.map(([x,y])=>'<span style="color:'+css(y)+'">●</span> → <span style="color:'+css(x)+'">●</span>　').join('')
 draw()}
 function center(p){return mean(p[2],p[3])}
@@ -683,6 +685,7 @@ $('closeA').onclick=()=>closeImage('aa')
 $('closeB').onclick=()=>closeImage('bb')
 $('swap').onclick=()=>{if(B()){let i=idx('aa');$('aa').selectedIndex=idx('bb');$('bb').selectedIndex=i;reset()}}
 for(let id of ['aa','bb'])$(id).onchange=()=>{if(A()===B())$(id==='aa'?'bb':'aa').selectedIndex=(idx(id)+1)%items.length;reset()}
+$('dropLast').onclick=()=>{if(!pairs.length)return;pairs.pop();update()}
 $('drop').onclick=()=>{pending=null;pairs=[];update()}
 $('mode').onchange=()=>{$('view').selectedIndex=0;update()}
 $('power').onchange=update;$('power').oninput=()=>$('num').value=$('power').value+'%'
