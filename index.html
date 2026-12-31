@@ -195,6 +195,7 @@ aside #projectStatus.notice{display:block;color:#a5e8dc;font-size:12px;overflow-
 #allColor #palette{display:grid;grid-template-columns:repeat(5,clamp(17px,2vw,30px));gap:3px;margin:0}
 #palette br{display:none}
 #palette span{width:100%;height:11px;margin:0;border-radius:3px}
+.pairLevel{display:inline-flex;align-items:center;gap:4px}.pairLevel input{width:85px;margin:0}.pairLevel output{min-width:4.5ch;text-align:right;font-variant-numeric:tabular-nums}
 #pick label{white-space:nowrap;display:inline-flex;align-items:center;gap:3px;padding:3px 5px;font-size:12px}
 #pick{flex-wrap:wrap;min-width:0;max-width:100%}
 #pairs{max-width:220px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
@@ -208,7 +209,7 @@ aside #projectStatus.notice{display:block;color:#a5e8dc;font-size:12px;overflow-
 <span>강도 <input type=range aria-label="보정 강도" id=power value=0> <output id=num>0%</output></span>
 <button id=apply>색감 적용</button></div>
 <div class=miniColors title="밝기 구간별 평균색"><div>목표<br>보정 후</div><div id=palette></div></div>
-<div id=pick hidden><label title="색이 비슷한 만큼 보정값을 섞어 경계를 부드럽게 연결해요"><input id=pairSoft type=checkbox checked> 경계 완화</label><button id=dropLast disabled title="마지막 색 쌍만 지우기">↶ 마지막 쌍</button><button id=drop disabled title="모든 색 쌍과 찍는 중인 색 지우기">전체 비우기</button><div id=pairs></div></div>
+<div id=pick hidden><label title="색이 비슷한 만큼 보정값을 섞어 경계를 부드럽게 연결해요"><input id=pairSoft type=checkbox checked> 경계 완화</label><span class=pairLevel title="100%는 기존 완화 강도예요. 더 높이면 주변 색까지 보정되고 찍은 색과 차이가 날 수 있어요."><input type=range id=pairStrength aria-label="경계 완화 강도" min=0 max=300 step=5 value=100><output id=pairPctSoft for=pairStrength>100%</output></span><button id=dropLast disabled title="마지막 색 쌍만 지우기">↶ 마지막 쌍</button><button id=drop disabled title="모든 색 쌍과 찍는 중인 색 지우기">전체 비우기</button><div id=pairs></div></div>
 <details class=colorHelp><summary>도움말</summary><p>두 그림에서 같은 부위를 한 번씩 찍으면 비교 그림에서 비슷한 색을 함께 바꿔요. 색상표는 밝기 구간별 평균색이에요.</p><p>색감 적용 전에는 미리보기예요. 직접 보정하면 미리보기도 함께 적용돼요. 그림을 바꾸면 미적용 색감은 초기화돼요.</p></details></div>
 <div id=empty><b>◫</b><h2>비교할 그림을 여기로 끌어오세요</h2><p>첫 장이 기준이 됩니다. 나중에 바꿀 수 있어요.<br>PNG · WebP · JPG　 /　한 장부터 기준점 저장 가능</p><br><label for=files class=hot>내 그림 선택</label></div>
 </div><div id=stage hidden><div><div class=imageTools><select id=aa></select><button id=closeA title="기준 그림 닫기" aria-label="기준 그림 닫기">×</button><div class=row><button onclick="magnify('ca',.5)">−</button><output id="caPct" >100%</output><button onclick="magnify('ca',2)">＋</button><button onclick="home('ca')">배율 초기화</button></div></div><canvas id=ca></canvas></div><div id=right><div class=imageTools><select id=bb></select><button id=closeB title="비교 그림 닫기" aria-label="비교 그림 닫기">×</button><div class=row><button onclick="magnify('cb',.5)">−</button><output id="cbPct" >100%</output><button onclick="magnify('cb',2)">＋</button><button onclick="home('cb')">배율 초기화</button></div></div><canvas id=cb></canvas></div></div>
@@ -465,32 +466,52 @@ for(let id of ['view','swap','mode','tool','local','match','erase','blurTool','t
 if(!B()){$('view').selectedIndex=0;$('mode').selectedIndex=0;$('tool').selectedIndex=0;$('tool').onchange();active=A();$('empty').hidden=true;$('stage').hidden=false;draw();return}
 active=A().p.length<10?A():B();pairs=[];pending=null;$('empty').hidden=true;$('stage').hidden=false;$('save').disabled=false;update()}
 // Blend correction vectors in RGB space without sampling neighboring pixels.
-function blendPairPixel(d,i,f,samples){
-let sum=0,dr=0,dg=0,db=0
+function blendPairPixel(d,i,f,samples,strength=1){
+let extra=Math.max(0,strength-1),reach=72+12*extra,bias=144*extra*extra
+let sum=0,dr=0,dg=0,db=0,nearest=3600,hit
 for(let j=0;j<samples.length;j++){
 let [to,from]=samples[j]
 let dist2=(d[i]-from[0])**2+(d[i+1]-from[1])**2+(d[i+2]-from[2])**2
-if(dist2>=72*72)continue
-if(!dist2){
+if(dist2>=reach*reach)continue
+if(strength<1&&dist2<nearest){nearest=dist2;hit=j}
+if(!dist2&&!bias){
 for(let k=0;k<3;k++)d[i+k]+=f*(to[k]-from[k])
 return}
-let u=Math.sqrt(dist2)/72,fade=(1-u)**2*(1+2*u)
-let weight=fade/dist2,amount=weight*fade
+let u=Math.sqrt(dist2)/reach,fade=(1-u)**2*(1+2*u)
+let weight=fade/(dist2+bias),amount=weight*fade
 sum+=weight
 dr+=amount*(to[0]-from[0]);dg+=amount*(to[1]-from[1]);db+=amount*(to[2]-from[2])}
-if(sum){let scale=f/sum;d[i]+=scale*dr;d[i+1]+=scale*dg;d[i+2]+=scale*db}}
+if(!sum)return
+let scale=f*Math.min(1,strength)/sum
+dr*=scale;dg*=scale;db*=scale
+if(hit!==undefined){
+let [to,from]=samples[hit],m=f*(1-strength)*(1-nearest/3600)**2
+dr+=m*(to[0]-from[0]);dg+=m*(to[1]-from[1]);db+=m*(to[2]-from[2])}
+d[i]+=dr;d[i+1]+=dg;d[i+2]+=db}
 $('pairSoft').checked=true
-$('pairSoft').onchange=()=>update()
+let pairSlider=$('pairStrength')
+pairSlider.value=100
+try{let saved=localStorage.getItem('gyeopbit.pairStrength')
+if(saved!==null&&+saved>=0&&+saved<=300)pairSlider.value=+saved}catch{}
+function pairLevelLabel(){
+pairSlider.disabled=!$('pairSoft').checked
+$('pairPctSoft').textContent=(pairSlider.disabled?0:pairSlider.value)+'%'}
+pairLevelLabel()
+pairSlider.oninput=pairLevelLabel
+pairSlider.onchange=()=>{pairLevelLabel()
+try{localStorage.setItem('gyeopbit.pairStrength',String(pairSlider.value))}catch{}
+update()}
+$('pairSoft').onchange=()=>{pairLevelLabel();update()}
 function update(){
 if(!B())return
 let a=A(),b=B(),mode=idx('mode'),f=$('power').value/100
-let smoothPairs=mode===2&&$('pairSoft').checked
+let smoothPairs=mode===2&&$('pairSoft').checked?+pairSlider.value/100:0
 $('num').value=Math.round(f*100)+'%';$('pick').hidden=mode!==2
 goal=a.s
 if(mode===1){goal={};for(let key of ['m','sd','b'])goal[key]=Array.from({length:key==='b'?5:3},(_,k)=>{let ar=items.map(i=>i.s[key][k]).filter(v=>v!=null);return key==='b'?ar.length?rgb.map(j=>ar.reduce((s,x)=>s+x[j],0)/ar.length):null:ar.reduce((s,x)=>s+x,0)/ar.length})}
 out.width=b.c.width;out.height=b.c.height;let ctx=out.getContext('2d');ctx.drawImage(b.c,0,0);let data=ctx.getImageData(0,0,out.width,out.height),d=data.data,scale=rgb.map(k=>Math.min(1.35,Math.max(.75,goal.sd[k]/(b.s.sd[k]||1))))
 for(let i=0;i<d.length;i+=4){if(!d[i+3])continue
-if(smoothPairs){if(f)blendPairPixel(d,i,f,pairs)}
+if(smoothPairs){if(f)blendPairPixel(d,i,f,pairs,smoothPairs)}
 else if(mode===2){let best=1,hit;for(let [x,y] of pairs){let r=((d[i]-y[0])**2+(d[i+1]-y[1])**2+(d[i+2]-y[2])**2)/3600;if(r<best){best=r;hit=[x,y]}}
 if(hit)for(let k=0;k<3;k++)d[i+k]+=f*(1-best)**2*(hit[0][k]-hit[1][k])}
 else for(let k=0;k<3;k++)d[i+k]+=f*((d[i+k]-b.s.m[k])*scale[k]+goal.m[k]-d[i+k])}
