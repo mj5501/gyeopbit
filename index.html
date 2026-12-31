@@ -146,6 +146,11 @@ html{scrollbar-gutter:stable;overflow-anchor:none}
 html.canvasContact{overflow:hidden;overscroll-behavior:none}
 #stage canvas,#toneLeft,#toneRight,#sizeRef,#sizeCanvas{
 touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body:not(.preview):has(#ring:not([hidden])) #cb{cursor:none!important}
+#ring{z-index:30;border-color:#fff;box-shadow:0 0 0 1px #111e}
+#ring.small:after,#ring.small:before{display:none}
+#ring.tiny:after{display:block;width:16px;height:16px;transform:translate(-50%,-50%);background:none;border:1px dashed white;box-shadow:0 0 0 1px #111b}
+#sizeTag{z-index:31}
 </style>
 <header><strong><i>◒</i> 겹빛</strong><small style="margin-right:auto">캐릭터 보정실　 /　오프라인</small><label>기준 열기<input type=file id=loadRef hidden accept=".json"></label><button id=saveRef disabled>기준만 저장</button><button onclick="location.reload()">초기화</button><label>＋ 이미지 추가<input id=files multiple type=file accept="image/png,image/jpeg,image/webp" hidden></label><div class=row><button id=batchOpen style="background:#a5e8dc;color:#123832;font-weight:bold">일괄 색감 보정</button><button id=openProject style="color:#a5e8dc;border-color:#549c90">세트 열기</button><input id=projectFile type=file hidden accept=".json,application/json"><button id=projectSave disabled>기준 + 레이어 세트 저장</button></div><label title="저장할 때마다 폴더와 파일명을 선택합니다"><input id=askPath type=checkbox autocomplete=off> 저장 위치 묻기</label><label><input id=renamePng type=checkbox autocomplete=off> 이름 변경</label><button class=hot id=save disabled>보정 PNG 저장</button></header><div class=topInfo><small id=projectStatus role=status style="color:#a5e8dc"></small>
 <small id=refInfo>세트 저장은 양쪽 그림과 기준점, 레이어를 한 파일에 담아요. 기준만 저장하면 왼쪽 그림과 기준점만 담아요.</small></div><main><section><div class=selectionTop>
@@ -532,7 +537,7 @@ if(idx('tool')===8&&!o.coverage?.some(Boolean)){showColors();return}
 if(idx('tool')===5&&(!o.clean||+$('power').value)){showColors();return}
 let [s,x,y]=o.tr;if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return
 if(bucketMode){pourAt(t);return}
-startEdit(e,c,t);return}
+startEdit(e,c,t);ring(e);return}
 if(!idx('view'))active=o
 let i=!editing()&&!idx('view')&&idx('mode')!==2&&$('dots').checked?o.p.findIndex(p=>dist(t,p)*o.tr[0]<12):-1
 let shoulder=!editing()&&!idx('view')&&idx('mode')!==2&&$('dots').checked&&o.p.length>=6&&dist(t,shoulderCenter(o.p))*o.tr[0]<13&&(i<0||dist(t,shoulderCenter(o.p))<dist(t,o.p[i]))
@@ -540,13 +545,14 @@ if(e.shiftKey){i=-1;shoulder=false}
 drag={guard:guardedPan(e)&&!e.shiftKey,panOnly:e.shiftKey,tap:t,shoulder,anchor:shoulder?shoulderCenter(o.p).slice():null,id:e.pointerId,i,o,c,m,x:e.clientX,y:e.clientY,left:m.x,top:m.y}
 c.setPointerCapture(e.pointerId)}
 c.onpointermove=e=>{
+if(id==='cb'&&(e.shiftKey||raw||drag?.m))$('ring').hidden=true
 if(id==='cb'&&selecting()){
 let t=pos(B(),e)
-if(brushPicking()&&!e.shiftKey)ring(e)
+if(brushPicking()&&!e.shiftKey&&!raw&&!drag?.m)ring(e)
 if(drag?.pickMask&&drag.id===e.pointerId){paintPick(drag,t);draw();return}
 if(drag?.area&&drag.id===e.pointerId){if(idx('areaType')===0)pathPts[1]=t;else if(dist(t,pathPts.at(-1))*B().tr[0]>=1)pathPts.push(t);draw();return}
 if(!drag&&pathPts.length&&idx('areaType')===2){hoverPt=t;draw();return}}
-if(id==='cb'&&editing()&&!selecting()&&!(idx('tool')===6&&sample.length<2))ring(e)
+if(id==='cb'&&editing()&&!selecting()&&!e.shiftKey&&!raw&&!drag?.m&&!(idx('tool')===6&&sample.length<2))ring(e)
 let d=drag;if(!d||d.id!==e.pointerId)return
 if(d.edit)return stroke(d,pos(d.o,e))
 let dx=e.clientX-d.x,dy=e.clientY-d.y
@@ -1169,7 +1175,14 @@ let pts=k===1?outlineRect(p):k===3&&t.hover?p.concat([t.hover]):p
 g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));if(k===1)g.closePath();g.stroke()
 g.fillStyle='#ffbd462b';g.fill()
 if(k===3){g.beginPath();g.arc(...p[0],5/s,0,7);g.fillStyle='#ffce59';g.fill()}}
-if(k===5&&t.hover){g.beginPath();g.arc(...t.hover,+$('trSize').value,0,7);g.stroke()}
+if(k===5){
+$('toneRight').style.cursor=t.hover?'none':'crosshair'
+if(t.hover){
+let radius=+$('trSize').value
+g.beginPath();g.arc(...t.hover,radius,0,7)
+g.strokeStyle='#111';g.lineWidth=2.5/s;g.stroke()
+g.strokeStyle='white';g.lineWidth=1/s;g.stroke()
+if(radius*s<3.5){g.beginPath();g.arc(...t.hover,8/s,0,7);g.setLineDash([2/s,2/s]);g.stroke()}}}
 g.restore()}
 function outlineRect(p){
 let [[x,y],[u,v]=p[0]]=p
@@ -1213,7 +1226,7 @@ return [Math.max(0,Math.min(t.w-.001,(e.offsetX-x)/s)),Math.max(0,Math.min(t.h-.
 el.onpointerdown=e=>{
 if(e.button!==0||t.stroke)return
 let k=idx('tsTool')
-if(!k||e.shiftKey){pan=e.shiftKey||!guardedPan(e);down(e);return}
+if(!k||e.shiftKey){pan=e.shiftKey||!guardedPan(e);t.hover=null;el.style.cursor='grab';down(e);return}
 let [s,x,y]=v.tr
 if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*t.w||e.offsetY>=y+s*t.h)return
 let p=pos(e);t.seed=null
@@ -1636,6 +1649,7 @@ if(!editing()||bucketMode&&!picking||(selecting()&&!picking)){r.hidden=true;retu
 if(r.hidden)return
 let rad=$(picking?'pickRadius':'radius').value,size=2*B().tr[0]*rad
 r.style.width=r.style.height=size+'px'
+if(size<16)r.className+=size<7?' small tiny':' small'
 $('sizeTag').textContent=(picking?((drag?.pickMask?drag.subtract:pickSubtract||pickAlt)?'빼기 ':'추가 '):'반경 ')+rad+' px'
 $('sizeTag').style.left=(parseFloat(r.style.left)+12)+'px'
 $('sizeTag').style.top=(parseFloat(r.style.top)+16)+'px'}
