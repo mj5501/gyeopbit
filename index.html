@@ -263,7 +263,7 @@ aside #projectStatus.notice{display:block;color:#a5e8dc;font-size:12px;overflow-
 <div class=row><select id=sizeAlignment><option>조절 전 높이 맞춤</option><option>같은 픽셀 배율</option></select><button id=clearLine>가이드 지우기</button></div>
 <small>주황색 점선 밖은 저장되지 않아요. 분홍색 윤곽과 안내선은 미리보기에만 표시돼요. 왼쪽 그림을 클릭하면 양쪽에 가로선이 생겨요.</small></div><div>
 <select id=sizeMode><option>선택 부분만</option><option>상체 길이 · 가로 구간 전체</option></select>
-<div id=torsoCard hidden style="background:#163432;padding:12px;border-radius:10px;margin-top:10px"><b style="color:#ffce72">목표 허리 위치</b><p id=torsoText style="color:white"></p><button id=fitTorso class=hot>권장 높이 미리보기</button><p>머리 높이를 기준으로 어깨 중앙부터 허리띠까지의 세로 거리를 비교해요. 자세에 따라 조절하세요.</p></div><p id=sizeHint></p>
+<div id=torsoCard hidden style="background:#163432;padding:12px;border-radius:10px;margin-top:10px"><b id=torsoTitle style="color:#ffce72">목표 허리 위치</b><p id=torsoText style="color:white"></p><button id=fitTorso class=hot>권장 높이 미리보기</button><p id=torsoDesc>머리 높이를 기준으로 어깨 중앙부터 허리띠까지의 세로 거리를 비교해요. 자세에 따라 조절하세요.</p></div><p id=sizeHint></p>
 <div id=wideCtrl>너비 <input type=number min=10 max=300 id=scaleX value=100> %<input type=range min=10 max=300 id=slideX value=100></div>
 <div>높이 <input type=number min=10 max=300 id=scaleY value=100> %<input type=range min=10 max=300 id=slideY value=100></div>
 <p id=ratioLine><input type=checkbox checked id=ratioLock> 가로세로 비율 유지</p>
@@ -307,7 +307,7 @@ aside #projectStatus.notice{display:block;color:#a5e8dc;font-size:12px;overflow-
 <dialog id=pairDialog>
 <div class=row><strong id=pairTitle style="margin-right:auto"></strong><button id=pairClose>취소</button><button class=hot id=pairApply>적용</button></div>
 <p id=pairNote>두 그림의 머리 높이를 맞춰 비교해요. 노란 원은 목표 위치, 민트색 점은 현재 위치예요.</p>
-<div id=pairPics><div>기준 그림<canvas id=pairA></canvas></div><div>조절 결과<canvas id=pairB></canvas></div></div>
+<div id=pairPics><div><span id=pairRefLabel>기준 그림</span><canvas id=pairA></canvas></div><div>조절 결과<canvas id=pairB></canvas></div></div>
 <div class=row style="margin:12px 0"><b id=pairNumbers></b><button id=pairFit>권장값 미리보기</button><button id=pairReset>원래대로</button><label><input type=checkbox id=pairDots checked> 가이드</label></div>
 <div class=row><b>조절 비율</b><input type=range id=pairScale min=85 max=115 step=0.1 value=100 style="flex:1"><output id=pairPct></output></div>
 <div id=warpControls hidden>
@@ -610,7 +610,7 @@ if(p.shoulder){
 g.beginPath();g.moveTo(x+s*p[4][0],y+s*p[4][1]);g.lineTo(x+s*mid[0],y+s*mid[1]);g.lineTo(x+s*p[5][0],y+s*p[5][1]);g.stroke()}
 torsoMark(g,mid,x,y,s,p.shoulder?'#ffb6df':'#ade9e0',p.shoulder?'어깨 중앙 · 수동':'어깨 중앙')
 if(p.length>=8){g.beginPath();g.moveTo(x+s*mid[0],y+s*mid[1]);g.lineTo(x+s*p[7][0],y+s*p[7][1]);g.stroke()
-let info=torsoData(a,o===b?{p}:b)
+let info=solo()?null:torsoData(a,o===b?{p}:b)
 if(o===b&&info&&!v)torsoMark(g,[p[7][0],info.target],x,y,s,'#ffcc66','목표 허리',true)}}
 p.forEach(([u,t],i)=>{g.beginPath();g.arc(x+s*u,y+s*t,5,0,7);g.fillStyle='#182023';g.fill();g.stroke();g.fillStyle=g.strokeStyle;g.fillText(i+1,x+s*u+6,y+s*t-6)})}}
 if(!solo())paint('ca',v&&raw&&b?b:a);if(!b){$('guide').textContent='기준 그림　'+pointStep(a);return}if(!v||!raw)paint(v?'ca':'cb',b,!!v)
@@ -2228,8 +2228,9 @@ if(auto&&!area)return alert('허리띠 중앙을 양쪽 어깨보다 아래에 �
 if(!area||!B())return alert('오른쪽 그림에서 크기를 바꿀 부분을 먼저 선택하세요.')
 if(+$('power').value)return alert('전체 색감 미리보기 강도를 0으로 돌리거나 먼저 적용해 주세요.')
 let b=B(),width=b.c.width,height=b.c.height
-ensureLayers(b);tx={ref:A(),b,width,height,box:bounds(area,width,height),mask:area}
-$('sizeMode').selectedIndex=auto?1:0;$('ratioLock').checked=true;$('refCaption').textContent='기준 · '+A().name;$('editCaption').textContent='조절 결과 · '+b.name
+let ref=auto&&!torsoData(A(),b)?b:A()
+ensureLayers(b);tx={ref,b,width,height,box:bounds(area,width,height),mask:area}
+$('sizeMode').selectedIndex=auto?1:0;$('ratioLock').checked=true;$('refCaption').textContent=(ref===b?'조절 전 · ':'기준 · ')+ref.name;$('editCaption').textContent='조절 결과 · '+b.name
 dlg.showModal();sizePair.scrollTop=0;sizeMode()}
 function movePart(x,y){
 if(!tx||tx.band)return
@@ -2403,6 +2404,7 @@ function torsoSpan(p,box){
 let part=y=>Math.max(0,Math.min(box.h,y-box.y))
 return part(p[7][1])-(p.shoulder?part(p.shoulder[1]):(part(p[4][1])+part(p[5][1]))/2)}
 function torsoAuto(b){
+if(b.p.length<8)return null
 let p=b.p,y=Math.ceil(Math.max(p[4][1],p[5][1],p[1][1],shoulderCenter(p)[1])),end=Math.floor(p[7][1]),w=b.c.width
 if(end<=y)return null
 let mask=new Uint8Array(w*b.c.height);mask.fill(255,y*w,end*w)
@@ -2429,16 +2431,22 @@ let canUndo=o?.p.length>=6&&manualCenters.has(o.p)
 $(id).disabled=!o?.p.shoulder&&!canUndo
 $(id).textContent=title+(o?.p.shoulder?' · 자동 복원':canUndo?' · 복원 취소':' · 자동')}
 
-$('pairButtons').hidden=solo()||idx('tool')>3
+$('pairButtons').hidden=idx('tool')>3
 $('headFit').disabled=!pairInfo(A(),B(),0)
 $('neckFit').disabled=!pairInfo(A(),B(),1)
 $('waistFit').disabled=!pairInfo(A(),B(),8)
 $('shoulderFit').disabled=!pairInfo(A(),B(),4)
 $('eyeFit').disabled=!pairInfo(A(),B(),2)
 let b=B(),info=torsoData(A(),b)
-$('torsoGo').disabled=!info
-$('torsoGo').hidden=solo()||idx('tool')!==0
-$('torsoInfo').hidden=solo()||idx('tool')!==0
+let manual=!info
+$('torsoGo').textContent=manual?'상체 길이 조절':'상체 길이 맞추기'
+$('torsoGo').disabled=!b||b.p.length<8
+$('torsoInfo').hidden=idx('tool')!==0
+$('torsoGo').hidden=idx('tool')!==0
+if(manual){
+$('torsoInfo').textContent=b?.p.length>=8?'높이 슬라이더로 어깨 아래부터 허리띠까지 늘이거나 줄이세요.':'편집할 그림에 8번 허리띠 중앙까지 찍으면 상체 길이를 조절할 수 있어요.'
+return}
+
 $('torsoInfo').textContent=info?'어깨 중앙 → 허리띠 · 현재 '+Math.round(info.cur.len)+'px / 목표 '+Math.round(info.length)+'px · '+torsoDelta(info.diff):b&&b.p.length>=8&&A().p.length>=8?'정수리와 턱, 양쪽 어깨와 허리띠의 위치를 확인하세요.':'8번은 허리띠 중앙이에요. 어깨 중앙은 드래그로 조정할 수 있어요.'}
 function torsoMark(g,p,x,y,s,color,label,side=false){
 let u=x+p[0]*s,v=y+p[1]*s
@@ -2450,7 +2458,19 @@ $('torsoCard').hidden=!t.band
 if(!t.band)return
 let info=torsoData(t.ref,t.b)
 $('fitTorso').disabled=true
-if(!info){$('torsoText').textContent='양쪽 그림에 8번 허리띠 중앙까지 찍으면 목표가 표시돼요.';return}
+$('fitTorso').hidden=!info
+$('torsoTitle').textContent=info?'목표 허리 위치':'상체 길이 조절'
+$('torsoDesc').hidden=!info
+if(!info){
+let p=t.b.p
+if(p.length<8){$('torsoText').textContent='높이로 선택한 구간의 길이를 조절하세요.';return}
+let belt=sizePoint(p[7],t),base=shoulderCenter(p),center=p.shoulder?sizePoint(base,t):mean(sizePoint(p[4],t),sizePoint(p[5],t))
+torsoMark(g,center,x,y,s,'#ade9e0','어깨 중앙')
+torsoMark(g,belt,x,y,s,'#80ebff','현재 허리')
+if(t.ref===t.b)torsoMark(r,p[7],rx,y,rs,'#ffcc66','조절 전 허리')
+$('torsoText').textContent='어깨 중앙 → 허리띠 · '+Math.round(p[7][1]-base[1])+'px → '+Math.round(belt[1]-center[1])+'px'
+return}
+
 let {ref,cur,target,diff}=info,span=torsoSpan(t.b.p,t.box)
 let waist=sizePoint(cur.belt,t),top=t.b.p.shoulder?sizePoint(t.b.p.shoulder,t):mean(sizePoint(t.b.p[4],t),sizePoint(t.b.p[5],t))
 let desired=top[1]+info.length,scale=span>0?1+diff/span:0
@@ -2519,7 +2539,14 @@ $('headFit').onclick=()=>openPair(0)
 $('neckFit').onclick=()=>openPair(1)
 $('waistFit').onclick=()=>openPair(8)
 
-function pairInfo(a,b,k){if(a===b)return null
+function pairInfo(a,b,k){
+if(!b)return null
+let fit=a&&a!==b?measurePair(a,b,k):null
+if(fit)return fit
+let manual=measurePair(b,b,k)
+if(manual){manual.manual=true;manual.ratio=1}
+return manual}
+function measurePair(a,b,k){
 if(k<2)return upperInfo(a,b,k)
 if(!a||!b||a.p.length<=k+1||b.p.length<=k+1)return null
 let head=o=>dist(o.p[0],o.p[1]),width=o=>dist(o.p[k],o.p[k+1])
@@ -2630,9 +2657,9 @@ if(!$('pairDots').checked)continue
 g.lineWidth=1.7;g.strokeStyle='#80efda';g.beginPath()
 points.forEach(([u,v])=>g.lineTo(x+u*z,y+v*z));g.stroke()
 for(let [u,v] of points){g.beginPath();g.arc(x+u*z,y+v*z,4,0,7);g.fillStyle='#80efda';g.fill()}
-if(!ref)for(let [u,v] of (t.upper?t.scaled(t.ratio).map(([x,y])=>[x,y+upperShift(t,f)-upperShift(t,t.ratio)]):t.scaled(t.ratio))){g.strokeStyle='#ffcb60';g.beginPath();g.arc(x+u*z,y+v*z,9,0,7);g.stroke()}}
+if(!ref&&!t.manual)for(let [u,v] of (t.upper?t.scaled(t.ratio).map(([x,y])=>[x,y+upperShift(t,f)-upperShift(t,t.ratio)]):t.scaled(t.ratio))){g.strokeStyle='#ffcb60';g.beginPath();g.arc(x+u*z,y+v*z,9,0,7);g.stroke()}}
 $('pairPct').value=(f*100).toFixed(1)+'%'
-$('pairNumbers').textContent='원래 '+t.size.toFixed(1)+' → 현재 '+(t.size*f).toFixed(1)+' / 목표 '+(t.ratio*t.size).toFixed(1)+' px'
+$('pairNumbers').textContent='원래 '+t.size.toFixed(1)+' → 현재 '+(t.size*f).toFixed(1)+(t.manual?'':' / 목표 '+(t.ratio*t.size).toFixed(1))+' px'
 $('pairApply').disabled=f===1
 $('pairTip').textContent=(t.ratio<t.min||t.ratio>t.max?'목표가 조절 범위를 벗어나 권장값을 가까운 한계까지로 제한해요. ':'')+(t.k===0?'턱을 기준으로 머리 위쪽 전체를 조절해요. 가로 가장자리와 배경도 확인하세요.':t.k===1?'턱과 어깨 사이의 가로 구간 전체를 조절해요. 고개 각도와 초커 모양을 확인하세요.':t.k===8?'허리띠 양 끝 주변이 움직여요. 주머니와 팔도 확인하세요.':t.k===2?'고개가 돌아가면 눈 간격이 좁아 보여요. 눈썹과 앞머리도 함께 움직일 수 있어요.':'어깨 기울기를 유지하면서 양쪽을 움직여요. 셔츠 주름과 머리카락의 변형도 확인하세요.')}
 function openPair(k){
@@ -2641,6 +2668,11 @@ let t=pairInfo(A(),B(),k);if(!t)return
 pairEdit=t;ensureLayers(t.b)
 $('pairTitle').textContent=({0:'머리 크기 맞추기',1:'목 길이 맞추기',2:'눈 간격 맞추기',4:'어깨너비 맞추기',8:'허리너비 맞추기'})[k]
 $('pairNote').textContent=(k===0?'어깨너비에 대한 머리 높이':k===1?'머리 높이에 대한 턱과 어깨 중앙의 세로 거리':'머리 높이에 대한 두 점 사이 거리')+'를 비교해요. 노란 원은 목표, 민트색 점은 현재 위치예요.'
+$('pairFit').hidden=!!t.manual
+$('pairRefLabel').textContent=t.manual?'조절 전':'기준 그림'
+if(t.manual){
+$('pairTitle').textContent=$('pairTitle').textContent.replace('맞추기','조절')
+$('pairNote').textContent='100%가 원래 크기예요. 조절 비율을 움직여 왼쪽 그림과 비교하세요.'}
 let slider=$('pairScale')
 slider.min=Math.ceil(t.min*1000)/10;slider.max=Math.floor(t.max*1000)/10;slider.value=100
 $('warpControls').hidden=!!t.upper
