@@ -236,7 +236,7 @@ aside #projectStatus.notice{display:block;color:#a5e8dc;font-size:12px;overflow-
 <div class=row><button id=undoArea>선택 되돌리기</button><button id=clearArea>선택 해제 · Ctrl+D</button></div><div class="row miniActions"><button id=quickFill disabled class=paintIcon title="선택 영역 채우기 · B" aria-label="선택 영역 채우기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h18v14H3z M6 12h12v4H6z"/></svg>B</button><button id=eraseSelected disabled class=paintIcon title="선택 안의 보정 지우기 · Del" aria-label="선택 안의 보정 지우기"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 14 14 3l7 7-10 10H9z M7 10l7 7 M10 20h12"/></svg>Del</button></div><p><button class=hot id=paintArea>색상 보정으로 이동 →</button></p>
 <small>채우기는 현재 레이어에 마지막으로 사용한 색상 보정 설정을 적용해요. 투명한 곳은 그대로 남아요.</small></div>
 <div id=brush hidden><div class=row id=inkOptions hidden><label>색 <input type=color id=inkColor value="#8b435c"></label><small>Alt + 클릭으로 색 추출</small></div><div id=bucketBox hidden>인접 색 허용치 <input type=range id=bucketTol min=0 max=150 value=20><output id=bucketVal>20</output></div>
-<div id=edgeBox hidden><b>브러시 끝</b><div class=choice style="margin-top:6px"><button id=hardTip class=selected>선명한 끝</button><button id=softTip>부드러운 끝</button></div><small id=tipInfo>원 끝까지 같은 강도로 칠해요. 넓은 면에 좋아요.</small></div><div>반경 <input id=radius type=range min=1 max=450 value=95> <output id=rad>95 px</output></div>
+<div id=edgeBox hidden><label title="판 타블렛 펜을 세게 누를수록 설정한 반경까지 굵어져요. 마우스는 고정 굵기예요." style="display:inline-flex;gap:5px;align-items:center;font-size:12px;padding:3px 6px"><input type=checkbox id=penPressure checked> 필압 · 굵기</label><b>브러시 끝</b><div class=choice style="margin-top:6px"><button id=hardTip class=selected>선명한 끝</button><button id=softTip>부드러운 끝</button></div><small id=tipInfo>원 끝까지 같은 강도로 칠해요. 넓은 면에 좋아요.</small></div><div>반경 <input id=radius type=range min=1 max=450 value=95> <output id=rad>95 px</output></div>
 <div>강도 <input id=amount type=range min=1 max=100 value=40> <output id=amt>40%</output></div>
 <div id=blurSettings hidden style="margin:8px 0">블러 범위 <input id=blurRange type=range min=1 max=40 value=6 style="width:46%"> <output id=blurPx>6 px</output></div><div id=layerOpt hidden style="background:#17191e;padding:12px;border-radius:10px;margin-bottom:12px"><label style="border:none;background:none;padding:0"><input type=checkbox id=stack style="width:auto"> 덧칠 효과 누적</label><br><small id=stackHint>같은 설정으로 덧칠하면 가장 강하게 칠한 만큼만 적용돼요.</small></div>
 <p id=help></p>
@@ -678,7 +678,7 @@ if(drag?.area&&drag.id===e.pointerId){if(idx('areaType')===0)pathPts[1]=t;else i
 if(!drag&&pathPts.length&&idx('areaType')===2){hoverPt=t;draw();return}}
 if(id==='cb'&&editing()&&!selecting()&&!spaceHeld&&!raw&&!drag?.m&&!(idx('tool')===6&&sample.length<2))ring(e)
 let d=drag;if(!d||d.id!==e.pointerId)return
-if(d.edit)return stroke(d,pos(d.o,e))
+if(d.edit)return stroke(d,pos(d.o,e),e)
 let dx=e.clientX-d.x,dy=e.clientY-d.y
 if(d.guard&&!d.shoulder&&d.i<0)return
 if(!d.moved&&Math.hypot(dx,dy)<(d.guard?8:4))return
@@ -693,7 +693,7 @@ let d=drag;if(!d||d.id!==e.pointerId)return
 drag=null;c.style.cursor='crosshair'
 if(d.pickMask){paintPick(d,pos(d.o,e));changeArea(autoEdge(d.pickMask,d.o.c.width,d.o.c.height),'브러시 선택');return}
 if(d.area){let t=pos(d.o,e);if(idx('areaType')===0)pathPts[1]=t;else pathPts.push(t);if(pathPts.length<3&&idx('areaType')===1){cancelOutline();draw()}else closeOutline();return}
-if(d.edit){stroke(d,pos(d.o,e));if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work);else{update();if(d.skipped)$('layerInfo').textContent='위 레이어에 칠한 부분은 보호되어 건너뛰었어요.'}return}
+if(d.edit){stroke(d,pos(d.o,e),e);refreshRing();if(d.changed)commit(d.points,d.n,d.coat,d.coverage,d.work);else{update();if(d.skipped)$('layerInfo').textContent='위 레이어에 칠한 부분은 보호되어 건너뛰었어요.'}return}
 if(d.panOnly||d.shoulder||editing()||d.moved||idx('view')||d.i>=0)return draw()
 let o=d.o,t=d.guard?d.tap:pos(o,e),[s,x,y]=o.tr
 if(e.offsetX<x||e.offsetY<y||e.offsetX>=x+s*o.c.width||e.offsetY>=y+s*o.c.height)return draw()
@@ -1808,13 +1808,18 @@ let current=+slider.value
 let next=Math.round(current*(smaller?.8:1.25))
 slider.value=Math.min(450,Math.max(1,smaller?Math.min(current-1,next):Math.max(current+1,next)))
 slider.oninput();refreshRing()}
+let pressureToggle=$('penPressure')
+pressureToggle.checked=true
+try{pressureToggle.checked=localStorage.getItem('gyeopbit.penPressure')!=='0'}catch{}
+pressureToggle.onchange=()=>{try{localStorage.setItem('gyeopbit.penPressure',pressureToggle.checked?'1':'0')}catch{}}
+function penRadius(max,p){return Math.max(1,max*(.08+.92*Math.min(1,p)))}
 function refreshRing(){
 let picking=brushPicking()
 $('ring').className=!picking&&softEdge&&idx('tool')>=4?'soft':''
 let r=$('ring')
 if(!editing()||bucketMode&&!picking||(selecting()&&!picking)){r.hidden=true;return}
 if(r.hidden)return
-let rad=$(picking?'pickRadius':'radius').value,size=2*B().tr[0]*rad
+let rad=$(picking?'pickRadius':'radius').value,size=2*B().tr[0]*(drag?.pressurePen&&drag.tipR||rad)
 r.style.width=r.style.height=size+'px'
 if(size<16)r.className+=size<7?' small tiny':' small'
 }
@@ -1860,10 +1865,17 @@ drag.clean=B().bottom.getContext('2d').getImageData(0,0,w,h).data
 drag.blurTiles=new Set()
 drag.blurred=new Uint8ClampedArray(w*h*4)}
 if(n===5)drag.clean=B().clean.getContext('2d').getImageData(0,0,w,h).data
-if(!fill)c.setPointerCapture(e.pointerId);stroke(drag,t)}
-function stroke(d,t){
+drag.pressurePen=!fill&&n>=4&&pressureToggle.checked&&e?.pointerType==='pen'&&Number.isFinite(e.pressure)
+if(!fill)c.setPointerCapture(e.pointerId);stroke(drag,t,e)}
+function stroke(d,t,e){
 let {n,r,f,ctx,left,top,width,height,src}=d
-if(n>=4){tint(d,t);draw();return}
+if(n>=4){
+if(d.pressurePen){
+if(!e.pressure&&!d.tipR&&e.type!=='pointerup'){d.last=t;return}
+let next=e.pressure>0?penRadius(r,e.pressure):(d.tipR||r)
+d.fromR=d.tipR||next;d.tipR=next
+refreshRing()}
+tint(d,t);draw();return}
 let [cx,cy]=d.t,dx=t[0]-cx,dy=t[1]-cy,k=Math.min(f,r*.36/(Math.hypot(dx,dy)||1))
 dx*=k;dy*=k
 let gain=n===2?.22*f:n===3?-.22*f:0
@@ -1908,7 +1920,9 @@ for(let k=0;k<3;k++)d.blurred[p+k]=base[p+k]+(sum[b+u+k]-sum[a+u+k]-sum[b+l+k]+s
 function tint(d,t){
 let config=d.n===6?settings():null,protect=$('protectGray').checked
 let {last:[x,y],r,ctx,f}=d,dx=t[0]-x,dy=t[1]-y,len=dx*dx+dy*dy
-if(d.changed&&!len)return
+let startR=d.fromR||r,endR=d.tipR||r,delta=endR-startR
+if(d.changed&&!len&&delta<=0)return
+r=Math.max(startR,endR)
 let x0=Math.max(0,Math.floor(Math.min(x,t[0])-r)),y0=Math.max(0,Math.floor(Math.min(y,t[1])-r)),w=Math.min(out.width,Math.ceil(Math.max(x,t[0])+r))-x0,h=Math.min(out.height,Math.ceil(Math.max(y,t[1])+r))-y0
 if(d.fill){x0=y0=0;w=out.width;h=out.height}
 let patch=ctx.getImageData(x0,y0,w,h),buf=patch.data,angle=$('hue').value*Math.PI/180,sat=1+$('sat').value/100,C=Math.cos(angle)*sat,S=Math.sin(angle)*sat,W=+$('warm').value,H=+$('light').value
@@ -1917,7 +1931,12 @@ d.mask??=new Uint8ClampedArray(out.width*out.height)
 if(d.n===8)for(let y=Math.floor(y0/128)*128;y<y0+h;y+=128)
 for(let x=Math.floor(x0/128)*128;x<x0+w;x+=128)blurTile(d,x,y)
 for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-let u=i+x0-x,v=j+y0-y,l=Math.min(1,Math.max(0,(u*dx+v*dy)/(len||1))),distance=Math.hypot(u-l*dx,v-l*dy)/r,a=f*(d.soft?Math.min(1,2*(1-distance)):distance<1?1:0),p=(j*w+i)*4,m=(j+y0)*out.width+i+x0
+let u=i+x0-x,v=j+y0-y,dot=u*dx+v*dy,l=Math.min(1,Math.max(0,dot/(len||1)))
+// Minimize distance divided by the interpolated radius along this segment.
+if(delta){
+let denom=len*startR+delta*dot
+l=denom>0?Math.max(0,Math.min(1,(dot*startR+delta*(u*u+v*v))/denom)):(delta>0?1:0)}
+let distance=Math.hypot(u-l*dx,v-l*dy)/(startR+l*delta),a=f*(d.soft?Math.min(1,2*(1-distance)):distance<1?1:0),p=(j*w+i)*4,m=(j+y0)*out.width+i+x0
 if(selectionMask&&!selectionMask[m])continue
 if(d.fill)a=f
 if(selectionMask?.soft)a*=selectionMask[m]/255
